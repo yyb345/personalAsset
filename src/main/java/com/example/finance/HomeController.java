@@ -49,6 +49,7 @@ public class HomeController {
         var resource = new ClassPathResource("static/" + file);
         if (!resource.exists()) return ResponseEntity.notFound().build();
         var document = Jsoup.parse(resource.getContentAsString(StandardCharsets.UTF_8));
+        document.outputSettings().prettyPrint(false);
         document.select("link[rel=canonical]").attr("href", site.url(path));
         document.select("meta[property=og:url]").attr("content", site.url(path));
         document.select("link[rel=alternate][hreflang]").forEach(link -> {
@@ -72,6 +73,7 @@ public class HomeController {
         var resource = new ClassPathResource("static/" + file);
         if (!resource.exists()) return ResponseEntity.notFound().build();
         var document = Jsoup.parse(resource.getContentAsString(StandardCharsets.UTF_8));
+        document.outputSettings().prettyPrint(false);
         document.select("link[rel=canonical]").remove();
         document.head().appendElement("link").attr("rel", "canonical").attr("href", site.url(path));
         document.select("meta[property=og:url]").attr("content", site.url(path));

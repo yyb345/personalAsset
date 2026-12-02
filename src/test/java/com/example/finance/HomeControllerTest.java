@@ -26,6 +26,7 @@ class HomeControllerTest {
                     .andExpect(header().doesNotExist("X-Robots-Tag"))
                     .andReturn().getResponse().getContentAsString();
             var document = org.jsoup.Jsoup.parse(html);
+            assertThat(html).contains("<div id=\"app\" data-prerendered=\"true\"><div class=\"landing-page\"");
             assertThat(document.select("#app")).hasSize(1);
             assertThat(document.select("#app").attr("data-prerendered")).isEqualTo("true");
             assertThat(document.select("h1").text()).contains("Explore AI.", "English.");
@@ -49,6 +50,7 @@ class HomeControllerTest {
                 .andExpect(header().doesNotExist("X-Robots-Tag"))
                 .andReturn().getResponse().getContentAsString();
         var document = org.jsoup.Jsoup.parse(html);
+        assertThat(html).contains("<div id=\"app\" data-prerendered=\"true\"><div class=\"landing-page\"");
         assertThat(document.select("html").attr("lang")).isEqualTo("zh-CN");
         assertThat(document.title()).contains("学 AI，也练英语");
         assertThat(document.select("h1").text()).contains("学 AI", "英语");
@@ -78,6 +80,7 @@ class HomeControllerTest {
                 .andExpect(header().doesNotExist("X-Robots-Tag"))
                 .andReturn().getResponse().getContentAsString();
             var document = org.jsoup.Jsoup.parse(html);
+            assertThat(html).contains("<div id=\"app\" data-prerendered=\"true\"><div class=\"research-page\"");
             assertThat(document.select("h1")).hasSize(1);
             assertThat(document.select("h1").text()).contains("Discovery Loop");
             assertThat(document.select("html").attr("lang")).isEqualTo(prefix.isEmpty() ? "en" : "zh-CN");
