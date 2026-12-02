@@ -1,5 +1,6 @@
 package com.example.finance.seo;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.example.finance.followread.SubtitleSegment;
 import com.example.finance.followread.SubtitleSegmentRepository;
 import com.example.finance.followread.YoutubeVideo;
@@ -34,6 +35,26 @@ class PublicVideoRepositoryTest {
         for (String id : new String[]{"blank", "processing", "missing", "unknown"}) {
             assertThat(videos.existsPublicVideo(id)).isFalse();
         }
+    }
+
+    @Test void catalogKeepsPinnedVideosFirstAndSerializesOnlyListFields() {
+        var pinned = video("pinned", "completed");
+        pinned.setPinned(true);
+        pinned.setDescription("Description for the detail page");
+        pinned.setAiSummary("Summary for the detail page");
+        videos.saveAndFlush(pinned);
+        video("processing", "parsing");
+
+        var catalog = videos.findAllProjectedByOrderByPinnedDescPinnedAtDescCreatedAtDesc();
+
+        assertThat(catalog).extracting(YoutubeVideoRepository.CatalogEntry::getVideoId)
+            .containsExactly("pinned", "processing");
+        var json = new ObjectMapper().valueToTree(catalog);
+        assertThat(json.get(0).path("pinned").asBoolean()).isTrue();
+        assertThat(json.get(1).path("status").asText()).isEqualTo("parsing");
+        assertThat(json.get(0).size()).isEqualTo(11);
+        assertThat(json.get(0).has("description")).isFalse();
+        assertThat(json.get(0).has("aiSummary")).isFalse();
     }
 
     private YoutubeVideo video(String id, String status) {

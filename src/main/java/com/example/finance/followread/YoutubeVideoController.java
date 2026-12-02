@@ -150,12 +150,11 @@ public class YoutubeVideoController {
     }
 
     /**
-     * 获取所有视频（供所有用户学习，支持分页）
+     * 获取视频列表所需的目录字段。
      */
     @GetMapping("/catalog")
-    public ResponseEntity<?> getCatalog() {
-        // Reuse the library order so guest preview and pinning remain consistent.
-        return ResponseEntity.ok(youtubeVideoService.getAllVideosPaged(0, Integer.MAX_VALUE).getContent());
+    public ResponseEntity<List<YoutubeVideoRepository.CatalogEntry>> getCatalog() {
+        return ResponseEntity.ok(youtubeVideoService.getCatalog());
     }
 
     @GetMapping("/videos")

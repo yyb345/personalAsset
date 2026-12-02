@@ -186,7 +186,7 @@
         </div>
         <div v-if="catalogLoading" class="empty-state" role="status">{{ $t('youtube.library.loading') }}</div>
         <div v-else-if="catalogError" class="empty-state" role="alert">
-          <p>{{ $t('youtube.library.loadFailed') }}</p><button class="page-btn" @click="loadMyVideos(currentPage)">{{ $t('youtube.library.retry') }}</button>
+          <p>{{ $t('youtube.library.loadFailed') }}</p><button class="page-btn" @click="loadMyVideos()">{{ $t('youtube.library.retry') }}</button>
         </div>
         <div v-else-if="myVideos.length === 0" class="empty-state">
           <p>{{ $t('youtube.library.noMatches') }}</p><button class="page-btn" @click="resetFilters">{{ $t('youtube.library.reset') }}</button>
@@ -702,7 +702,9 @@ export default {
       progressText: 'Preparing...',
       
       isAuthenticated: false,
-      authReady: false,
+      catalogLoaded: false,
+      catalogRequest: null,
+      catalogRefreshQueued: false,
       catalog: [],
       catalogLoading: true,
       catalogError: false,
@@ -833,12 +835,14 @@ export default {
     this.isDebugMode = this.$route.query.debug === 'true';
     this.checkSystemStatus();
     this.initializeVideoAccess();
+    this.loadMyVideos();
     this.loadYoutubeAPI();
     this.loadDownloadTasks();
     this.connectSSE();
     this.startVideoListPolling();
   },
   beforeUnmount() {
+    this.catalogRequest?.abort();
     if (this.workspacePreloadIdle != null) window.cancelIdleCallback(this.workspacePreloadIdle);
     clearTimeout(this.workspacePreloadTimer);
     this.clearPolling();
@@ -869,8 +873,6 @@ export default {
     preloadStudyWorkspace,
     async initializeVideoAccess() {
       this.isAuthenticated = await checkAuth();
-      this.authReady = true;
-      await this.loadMyVideos(0);
     },
     goToLogin() {
       this.$router.push('/login');
@@ -888,23 +890,39 @@ export default {
       }
     },
     
-    async loadMyVideos(page = this.currentPage) {
-      if (!this.authReady) return;
+    async loadMyVideos() {
+      if (this.catalogRequest) {
+        this.catalogRefreshQueued = true;
+        return;
+      }
+
+      const request = new AbortController();
+      this.catalogRequest = request;
+      this.catalogLoading = !this.catalogLoaded;
       try {
-        const response = await axios.get('/api/youtube/catalog');
-        const list = Array.isArray(response.data) ? response.data : [];
-        this.catalog = list.map((video, index) => enrichVideo({
+        const response = await axios.get('/api/youtube/catalog', { signal: request.signal });
+        if (request.signal.aborted) return;
+        if (!Array.isArray(response.data)) throw new TypeError('Invalid video catalog response');
+        this.catalog = response.data.map((video, index) => enrichVideo({
           ...this.normalizeVideoItem(video),
           difficultyLevel: video.difficultyLevel,
           previewAllowed: index < GUEST_VIDEO_LIMIT
         }));
-        this.currentPage = Math.max(0, Math.min(page, this.totalPages - 1));
+        this.currentPage = Math.max(0, Math.min(this.currentPage, this.totalPages - 1));
+        this.catalogLoaded = true;
         this.catalogError = false;
       } catch (error) {
-        console.error('加载视频列表失败:', error);
-        this.catalogError = true;
+        if (!request.signal.aborted) {
+          console.error('加载视频列表失败:', error);
+          this.catalogError = !this.catalogLoaded;
+        }
       } finally {
+        this.catalogRequest = null;
         this.catalogLoading = false;
+        if (this.catalogRefreshQueued && !request.signal.aborted) {
+          this.catalogRefreshQueued = false;
+          this.loadMyVideos();
+        }
       }
     },
     resetFilters() {
@@ -941,7 +959,7 @@ export default {
 
     goToPage(page) {
       if (page >= 0 && page < this.totalPages) {
-        this.loadMyVideos(page);
+        this.currentPage = page;
       }
     },
 
@@ -958,10 +976,13 @@ export default {
     },
     
     startVideoListPolling() {
-      // 每3秒轮询一次视频列表，以更新状态
       this.videoListPollInterval = setInterval(() => {
-        this.loadMyVideos(this.currentPage);
-      }, 3000); // 3秒间隔
+        if (this.catalogRequest) return;
+        const hasProcessingVideo = this.catalog.some(video =>
+          video.status === 'parsing' || (video.status === 'added' && video.title === 'Loading...')
+        );
+        if (hasProcessingVideo) this.loadMyVideos();
+      }, 3000);
     },
     
     async addVideoToLibrary() {
@@ -1062,6 +1083,7 @@ export default {
             this.isParsing = false;
             alert(this.t('youtube.parseFailed') + ': ' + video.errorMessage);
             this.parsingVideo = null;
+            this.loadMyVideos();
           }
         } catch (error) {
           console.error('获取解析状态失败:', error);
@@ -1396,6 +1418,8 @@ export default {
         // 如果当前正在查看这个视频的详情，返回列表
         if (this.selectedVideo && this.selectedVideo.id === videoId) {
           this.backToList();
+        } else {
+          this.loadMyVideos();
         }
 
         alert(this.t('youtube.deleteSuccess'));

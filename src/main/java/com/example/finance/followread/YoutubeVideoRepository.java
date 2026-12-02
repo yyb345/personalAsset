@@ -37,5 +37,21 @@ public interface YoutubeVideoRepository extends JpaRepository<YoutubeVideo, Long
 
     // 置顶优先排序的分页查询
     Page<YoutubeVideo> findAllByOrderByPinnedDescPinnedAtDescCreatedAtDesc(Pageable pageable);
+
+    List<CatalogEntry> findAllProjectedByOrderByPinnedDescPinnedAtDescCreatedAtDesc();
+
+    interface CatalogEntry {
+        Long getId();
+        String getVideoId();
+        String getTitle();
+        String getChannel();
+        String getSubtitleLanguage();
+        Integer getDuration();
+        String getThumbnailUrl();
+        String getStatus();
+        Integer getSentenceCount();
+        String getDifficultyLevel();
+        Boolean getPinned();
+    }
 }
 

@@ -937,6 +937,10 @@ public class YoutubeVideoService {
         return videoRepository.findAllByOrderByPinnedDescPinnedAtDescCreatedAtDesc(pageable);
     }
 
+    public List<YoutubeVideoRepository.CatalogEntry> getCatalog() {
+        return videoRepository.findAllProjectedByOrderByPinnedDescPinnedAtDescCreatedAtDesc();
+    }
+
     /**
      * 切换视频置顶状态
      */
