@@ -3,10 +3,10 @@
     <header class="site-header">
       <nav class="shell nav-bar" :aria-label="tr('主导航')">
         <BrandLogo :aria-label="locale === 'zh-CN' ? 'X Learning 首页' : 'X Learning Home'" />
-        <div class="desktop-nav"><router-link data-seo-action="start_learning" data-learning-type="reading" to="/lingq-lab">{{ tr("英语学习") }}</router-link><a href="#directions">{{ tr("学习方向") }}</a><a href="#workspace">{{ tr("学习体验") }}</a><a href="#process">{{ tr("如何开始") }}</a><a :href="chromeExtensionZip" download>{{ tr("下载 Chrome 插件") }}</a></div>
+        <div class="desktop-nav"><router-link data-seo-action="start_learning" data-learning-type="reading" to="/lingq-lab">{{ tr("英语学习") }}</router-link><a href="#directions">{{ tr("学习方向") }}</a><a href="#workspace">{{ tr("学习体验") }}</a><a href="#process">{{ tr("如何开始") }}</a><a href="#chrome-extension">{{ tr("下载 Chrome 插件") }}</a></div>
         <div class="nav-actions"><select class="locale-select" :value="locale" aria-label="Language / 语言" @change="switchLanguage($event.target.value)"><option value="en-US">English</option><option value="zh-CN">中文</option></select><router-link to="/login" class="sign-in">{{ tr("登录") }}</router-link><router-link data-seo-action="start_learning" data-learning-type="video" to="/dashboard/youtube" class="button small">{{ tr("AI 学习") }}<ArrowUpRight :size="15" /></router-link><button class="menu-toggle" :aria-expanded="menuOpen" aria-controls="mobile-nav" :aria-label="tr(menuOpen ? '关闭菜单' : '打开菜单')" @click="menuOpen = !menuOpen"><X v-if="menuOpen" :size="22"/><Menu v-else :size="22"/></button></div>
       </nav>
-      <nav v-if="menuOpen" id="mobile-nav" class="mobile-nav" :aria-label="tr('移动导航')"><a v-for="item in navigation" :key="item.id" :href="`#${item.id}`" @click="menuOpen = false">{{ item.label }}</a><router-link data-seo-action="start_learning" data-learning-type="reading" to="/lingq-lab" @click="menuOpen = false">{{ tr("英语学习") }}</router-link><a :href="chromeExtensionZip" download @click="menuOpen = false">{{ tr("下载 Chrome 插件") }}</a><router-link to="/login">{{ tr("登录账户") }}</router-link></nav>
+      <nav v-if="menuOpen" id="mobile-nav" class="mobile-nav" :aria-label="tr('移动导航')"><a v-for="item in navigation" :key="item.id" :href="`#${item.id}`" @click="menuOpen = false">{{ item.label }}</a><router-link data-seo-action="start_learning" data-learning-type="reading" to="/lingq-lab" @click="menuOpen = false">{{ tr("英语学习") }}</router-link><a href="#chrome-extension" @click="menuOpen = false">{{ tr("下载 Chrome 插件") }}</a><router-link to="/login">{{ tr("登录账户") }}</router-link></nav>
     </header>
 
     <main>
@@ -60,6 +60,36 @@
         <div class="steps"><article v-for="step in steps" :key="step.number"><span>{{ step.number }}</span><h3>{{ step.title }}</h3><p>{{ step.description }}</p></article></div>
       </section>
 
+      <section id="chrome-extension" class="section shell extension-preview" aria-labelledby="extension-preview-title">
+        <div>
+          <h2 id="extension-preview-title">{{ tr("在 YouTube 上开始学英语") }}</h2>
+          <p>{{ tr("在 YouTube 视频下方点击 Parse Subtitles。字幕解析完成后，插件会打开该视频的 X Learning 学习页，你可以查看逐句字幕并练习跟读。") }}</p>
+          <a :href="chromeExtensionZip" class="button" download>{{ tr("下载 Chrome 插件") }}<Download :size="17" aria-hidden="true" /></a>
+          <p class="extension-install">{{ tr("下载后解压，在 Chrome 的扩展程序页面开启开发者模式，再选择「加载已解压的扩展程序」。") }}</p>
+        </div>
+        <img
+          class="extension-screenshot"
+          src="/extensions/youtube-preview.jpg"
+          :alt="tr('YouTube 视频标题下方的 X Learning Parse Subtitles 按钮')"
+          width="522"
+          height="118"
+          loading="lazy"
+        />
+        <figure class="extension-transcript-preview">
+          <a href="https://www.xlearning.top/transcribe?videoId=6FkRvTtUc-o">
+            <img
+              class="extension-screenshot"
+              src="/extensions/transcribe-preview.jpg"
+              :alt="tr('X Learning 转录页，左侧是视频，右侧是带时间戳的逐句字幕')"
+              width="1440"
+              height="778"
+              loading="lazy"
+            />
+          </a>
+          <figcaption>{{ tr("X Learning 转录页预览 · 点击查看示例") }}</figcaption>
+        </figure>
+      </section>
+
       <section class="closing shell"><p class="eyebrow">STAY CURIOUS. KEEP EVOLVING.</p><h2>{{ tr("下一次突破，") }}<br>{{ tr("从这一次学习开始。") }}</h2><p>{{ tr("通过视频学 AI，在学习中练英语。") }}</p><router-link data-seo-action="start_learning" data-learning-type="video" to="/dashboard/youtube" class="button">{{ tr("开始探索") }}<ArrowUpRight :size="18"/></router-link><span class="preview-note">{{ tr("游客可预览前 6 个视频 · 登录后浏览全部") }}</span></section>
     </main>
 
@@ -83,7 +113,7 @@ function switchLanguage(value) {
 const tr = (text) => locale.value === 'zh-CN' ? text : (landingEnglish[text] || text)
 const localize = (items) => items.map(item => Object.fromEntries(Object.entries(item).map(([key, value]) => [key, typeof value === 'string' ? tr(value) : Array.isArray(value) ? value.map(tr) : value])))
 import BrandLogo from '@/components/BrandLogo.vue'
-import { ArrowUpRight, Check, Languages, Cpu, Layers, Captions, Search, NotebookPen, Play, Menu, X } from 'lucide-vue-next'
+import { ArrowUpRight, Check, Languages, Cpu, Layers, Captions, Search, NotebookPen, Play, Menu, X, Download } from 'lucide-vue-next'
 
 const chromeExtensionZip = '/extensions/xlearning-chrome-extension.zip'
 const menuOpen = ref(false)
