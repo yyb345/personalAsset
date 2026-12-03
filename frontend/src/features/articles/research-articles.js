@@ -346,5 +346,84 @@ export default [
       ['Soul.md 是编程智能体要求的固定格式吗？', '在访谈里，Soul.md 是团队给普通 Markdown 项目简报取的名字。关键是生成方案之前，先把必要背景集中记录并提供给智能体。'],
       ['想试这种 AI 设计流程，可以从哪里开始？', '先选一个小范围，例如首页首屏或活动卡片。给出参考和评审标准，比较几个可操作的版本；如果同一参数反复调整，再把它做成控件。']
     ]
+  }),
+  videoArticle('stanford-cs336-linear-attention-mamba-moe', {
+    id: 'cKSwj_qZ8Jg', channel: 'Stanford Online', topic: 'LANGUAGE MODEL ARCHITECTURE',
+    title: 'Stanford CS336 Language Modeling from Scratch | Spring 2026 | Lecture 4: Attention Alternatives',
+    chapters: { cost: [140, '02:20'], linear: [350, '05:50'], state: [698, '11:38'], hybrid: [1190, '19:50'], routing: [2851, '47:31'], balance: [4095, '1:08:15'] }
+  }, {
+    title: 'Stanford CS336 Lecture 4 Explained: Linear Attention, Mamba, and Mixture of Experts',
+    description: 'A guide to Stanford CS336’s attention alternatives lecture, covering quadratic attention, recurrent state, hybrid models, and how MoE routes tokens.',
+    intro: [
+      'Stanford CS336 Lecture 4 tackles two different costs in a Transformer. Attention alternatives change how tokens interact across a long sequence. Mixture of experts changes which feed-forward parameters are used for each token.',
+      'The lecture moves from a matrix multiplication example to recurrent models and then to expert routing. Use the timestamps to connect each architectural change to the cost it addresses and the trade-off it introduces.'
+    ],
+    sections: [
+      ['cost', 'Why does full attention get expensive at long context lengths?', [
+        'With dense self-attention, every query can score many keys. For a sequence of length N, the full score matrix has N × N entries. A causal mask removes future positions from consideration, but the number of allowed pairs still grows quadratically. Doubling the sequence length roughly quadruples that part of the work.',
+        'FlashAttention reduces memory traffic by computing exact attention in tiles without storing the complete score matrix in high-bandwidth memory. This can make a large practical difference while leaving the quadratic arithmetic of dense attention in place.'
+      ]],
+      ['linear', 'How does linear attention use matrix associativity?', [
+        'The lecture temporarily removes softmax to isolate the algebra. By associativity, (QKᵀ)V equals Q(KᵀV). Computing KᵀV first creates an intermediate whose dimensions depend on the key and value widths rather than the sequence length. With widths fixed, the work grows linearly in N.',
+        'Softmax over each row of QKᵀ prevents this simple reassociation in standard attention. In the causal linear example, a model can maintain a running sum of key–value outer products and apply the current query to that state. Decoding carries forward a fixed-size state while training can exploit parallel computation.'
+      ]],
+      ['state', 'What do Mamba 2 and Gated DeltaNet change?', [
+        'Mamba 2 adds input-dependent control over how much of the previous state to retain. This gives the model a way to let earlier information fade instead of adding each new contribution to an unchanged running sum.',
+        'Gated DeltaNet also controls how much to write and can update information associated with the current key. If a token revises a fact, modifying the relevant association can be more useful than treating the old and new facts as two independent additions.'
+      ]],
+      ['hybrid', 'Why do hybrid models keep some full attention?', [
+        'A recurrent state saves memory by compressing history. Full attention keeps a more direct way to reference individual past tokens. Combining the two lets many layers use the cheaper update while selected layers retain dense token interactions.',
+        'The lecture highlights retrieval as a practical test. A model may retrieve one distinctive key and still struggle when it must recover several facts or distinguish similar entries. A useful comparison measures quality on the relevant retrieval tasks alongside decoding memory and latency.'
+      ]],
+      ['routing', 'How does a mixture of experts route tokens?', [
+        'A mixture-of-experts layer gives the model several feed-forward networks. A router scores experts for each token and typically selects a small top-k set. The layer combines those experts’ outputs, so each token activates only part of the available feed-forward capacity.',
+        'Total parameters and active parameters answer different questions. The former helps describe how much model state must be stored or placed across devices. The latter helps estimate work per token, although dispatch and communication can affect measured speed.'
+      ]],
+      ['balance', 'Why does MoE need load balancing?', [
+        'If many tokens select the same expert, that expert can become a bottleneck while others receive little work and training signal. The lecture compares training with and without an auxiliary load-balancing objective to show how routing can concentrate.',
+        'To diagnose the issue, count how many tokens reach each expert across representative batches and check whether hot experts slow a device. A good average can hide a few repeatedly overloaded experts.'
+      ]]
+    ],
+    faq: [
+      ['Does FlashAttention make standard attention linear?', 'It makes exact dense attention more efficient in memory traffic and storage. The number of query–key interactions still grows quadratically with sequence length.'],
+      ['Does MoE solve the same problem as linear attention?', 'Linear attention changes how the model mixes information across tokens. MoE changes which feed-forward parameters are used for each token. A model can use both.']
+    ]
+  }, {
+    title: '斯坦福 CS336 第 4 讲解读：线性注意力、Mamba 与混合专家 MoE',
+    description: '结合 Stanford CS336 视频字幕，理解注意力的平方开销、Mamba 2 的递推状态、混合架构，以及 MoE 的专家路由和负载均衡。',
+    intro: [
+      '斯坦福 CS336 第 4 讲围绕 Transformer 的两类开销展开。注意力替代方案改变长序列中 token 之间的信息交换方式，混合专家（MoE）改变每个 token 会用到哪些前馈网络参数。',
+      '课程从矩阵乘法的结合律讲到固定大小的递推状态，随后进入专家路由。下面的时间点对应课堂片段，方便回看每种设计节省了什么，又带来了怎样的取舍。'
+    ],
+    sections: [
+      ['cost', '全量注意力为什么会随上下文长度迅速变贵？', [
+        '对长度为 N 的序列，稠密自注意力的完整打分矩阵有 N × N 个元素。因果掩码会排除未来位置，但允许交互的 token 对数仍随 N 的平方增长。序列长度翻倍，这部分计算量大约变为四倍。',
+        'FlashAttention 采用分块计算，避免把完整打分矩阵写入显存，从而减少内存读写，同时保留精确注意力结果。稠密注意力的算术复杂度仍是平方级。'
+      ]],
+      ['linear', '线性注意力怎样利用矩阵乘法的结合律？', [
+        '课堂先暂时去掉 softmax。此时 (QKᵀ)V 等于 Q(KᵀV)。先算 KᵀV，中间结果的形状由 key 和 value 的维度决定。当这些维度固定时，计算量随序列长度线性增长。',
+        '标准注意力会对 QKᵀ 按行做 softmax，因此无法直接按上述方式换括号。在课堂的因果线性示例里，可以逐步累加 key 和 value 的外积，再用当前 query 读取状态。解码时传递固定大小的状态，训练时则可利用并行计算。'
+      ]],
+      ['state', 'Mamba 2 和 Gated DeltaNet 如何更新状态？', [
+        'Mamba 2 用取决于当前输入的门控，决定上一时刻的状态保留多少。这样早期信息可以逐渐衰减，模型也可以在不同输入上选择不同的保留程度。',
+        'Gated DeltaNet 还控制写入幅度，并能更新与当前 key 相关的信息。可以把它理解为：当输入修订了某条事实，状态可以调整该 key 对应的旧关联，再纳入新值。'
+      ]],
+      ['hybrid', '混合模型为什么保留一些全量注意力层？', [
+        '递推层通过压缩历史来节省内存。全量注意力可以更直接地访问过去的各个 token。将两者组合后，大部分层可以用开销较低的更新方式，部分层仍保留稠密交互。',
+        '课程提到，能从长上下文找回一个显眼的键值，并不代表能同时找回多条信息或区分内容相近的记录。评估混合架构时，可以把实际检索任务的准确率与解码内存、延迟一起比较。'
+      ]],
+      ['routing', 'MoE 如何为每个 token 选择专家？', [
+        'MoE 层中有多个前馈网络。路由器给专家打分，通常为每个 token 选出少量得分最高的专家，再组合它们的输出。因此，单个 token 只激活部分前馈参数。',
+        '总参数量关系到模型需要存放多少权重，激活参数量可以帮助估计每个 token 的计算量。跨设备传送 token 和结果也会消耗时间，真实吞吐量还需要实测。'
+      ]],
+      ['balance', 'MoE 为什么需要负载均衡？', [
+        '如果大量 token 挤向同几个专家，这些专家可能成为瓶颈，其他专家得到的训练信号却很少。课堂通过对比有无辅助负载均衡目标的训练，说明了路由可能过度集中。',
+        '排查时可以按专家统计代表性批次的 token 数，并结合设备耗时查看热点。整体平均值可能掩盖少数长期超负荷的专家。'
+      ]]
+    ],
+    faq: [
+      ['FlashAttention 会把标准注意力变成线性复杂度吗？', '它优化了精确稠密注意力的内存读写和存储。query 与 key 的交互数量仍随序列长度平方增长。'],
+      ['MoE 和线性注意力解决的是同一个问题吗？', '线性注意力改变 token 之间的信息交换方式，MoE 改变每个 token 使用的前馈参数。两种设计可以出现在同一个模型里。']
+    ]
   })
 ]
