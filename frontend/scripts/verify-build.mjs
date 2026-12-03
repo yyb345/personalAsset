@@ -14,8 +14,8 @@ for (const path of assets) await access(resolve(dist, `.${path}`))
 const home = await readFile(resolve(dist, 'home.html'), 'utf8')
 const chineseHome = await readFile(resolve(dist, 'home-zh.html'), 'utf8')
 assert.match(chineseHome, /<html lang="zh-CN">/, 'Chinese URL must start in Chinese without JavaScript')
-assert.match(chineseHome, /<h1[^>]*>学 AI，<br>也练/, 'Chinese homepage must render original Chinese copy')
-assert.match(chineseHome, /<title>X Learning - 学 AI，也练英语<\/title>/)
+assert.match(chineseHome, /<h1[^>]*>从视频出发，<br><span class="accent">学懂 AI。/, 'Chinese homepage must render the AI learning heading')
+assert.match(chineseHome, /<title>X Learning - 用视频、字幕和笔记学 AI<\/title>/)
 assert.match(chineseHome, /class="brand-logo[^>]*|brand-logo"/, 'Chinese homepage keeps the original logo')
 assert(chineseHome.includes('href="/zh/"'), 'Chinese logo must keep visitors on the Chinese homepage')
 for (const [document, path] of [[home, '/'], [chineseHome, '/zh/']]) {
@@ -31,7 +31,7 @@ for (const [document, path] of [[home, '/'], [chineseHome, '/zh/']]) {
 }
 assert.match(home, /<html lang="en">/, 'Prerendered language must match the default English content')
 assert.match(home, /data-prerendered="true"/, 'Missing prerendered homepage')
-assert.match(home, /<h1[^>]*>Explore AI\.<br>Build your /, 'Homepage must include the original heading without JavaScript')
+assert.match(home, /<h1[^>]*>Learn from videos\.<br><span class="accent">Understand AI\./, 'Homepage must include the AI learning heading without JavaScript')
 for (const path of ['/guides', '/video', '/dashboard/youtube', '/lingq-lab']) {
   assert(home.includes(`href="${path}"`), `Missing crawlable homepage link: ${path}`)
 }

@@ -1,13 +1,13 @@
 export const HOME_VARIANTS = {
   'en-US': {
     path: '/', lang: 'en', hreflang: 'en', ogLocale: 'en_US', file: 'home.html',
-    title: 'X Learning - Explore AI. Build your English.',
-    description: 'Explore AI with English videos, transcripts, and study notes. Build your English through reading, word lookup, and vocabulary practice with X Learning.'
+    title: 'X Learning - Learn AI with videos, transcripts, and notes',
+    description: 'Explore AI fundamentals, language models, agents, and practical applications with videos, searchable transcripts, and study notes.'
   },
   'zh-CN': {
     path: '/zh/', lang: 'zh-CN', hreflang: 'zh-Hans', ogLocale: 'zh_CN', file: 'home-zh.html',
-    title: 'X Learning - 学 AI，也练英语',
-    description: '用英文视频学习 AI，通过字幕、跟读和学习笔记理解人工智能；导入英文文章、点击查词、保存生词并用词卡复习，在真实内容中提升英语。'
+    title: 'X Learning - 用视频、字幕和笔记学 AI',
+    description: '通过视频、可搜索的字幕和学习笔记，探索人工智能基础、大模型、智能体与实际应用。'
   }
 }
 
