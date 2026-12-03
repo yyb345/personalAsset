@@ -30,8 +30,10 @@ public class SitemapController {
         // 仅包含可被搜索引擎索引的公开 SEO 页面
         xml.append(buildUrl(site.url("/"), "daily", "1.0"));
         xml.append(buildUrl(site.url("/zh/"), "daily", "1.0"));
-        xml.append(buildUrl(site.url("/articles/jeff-dean-discovery-loop-ai-scientific-discovery"), "monthly", "0.8"));
-        xml.append(buildUrl(site.url("/zh/articles/jeff-dean-discovery-loop-ai-scientific-discovery"), "monthly", "0.8"));
+        for (String slug : ResearchArticleCatalog.slugs()) {
+            xml.append(buildUrl(site.url(ResearchArticleCatalog.path(slug, false)), "monthly", "0.8"));
+            xml.append(buildUrl(site.url(ResearchArticleCatalog.path(slug, true)), "monthly", "0.8"));
+        }
         xml.append(buildUrl(site.url("/video"), "daily", "0.9"));
 
         xml.append(buildUrl(site.url("/guides"), "monthly", "0.8"));

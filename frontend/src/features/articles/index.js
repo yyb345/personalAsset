@@ -1,27 +1,38 @@
-import articles from './discovery-loop.js'
-export const ARTICLE_VARIANTS = articles
+import discoveryLoop from './discovery-loop.js'
+import researchArticles from './research-articles.js'
+
+export const ARTICLE_VARIANTS = [discoveryLoop, ...researchArticles]
+export const articleEntries = ARTICLE_VARIANTS.flatMap(Object.entries)
+
 export function articleForPath(path) {
-  return Object.values(articles).find(article => article.path === path)
+  return articleEntries.find(([, article]) => article.path === path)?.[1]
 }
+
+export function articleAlternates(article) {
+  return ARTICLE_VARIANTS.find(variants => Object.values(variants).includes(article))
+}
+
 export function articleRoutes(component) {
-  return Object.entries(articles).map(([locale, article]) => ({
-    path: article.path, name: `DiscoveryLoop-${locale}`, component,
+  return articleEntries.map(([, article]) => ({
+    path: article.path, name: article.file, component,
     meta: { requiresAuth: false }
   }))
 }
+
 export function articleHead(article, origin) {
   const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   const url = origin + article.path
+  const variants = articleAlternates(article)
   const structured = {
     '@context': 'https://schema.org', '@type': 'Article', headline: article.title,
     description: article.description, inLanguage: article.lang,
     mainEntityOfPage: url, publisher: { '@type': 'Organization', name: 'X Learning' },
-    isBasedOn: 'https://www.youtube.com/watch?v=ooGKNwJWdb8'
+    isBasedOn: article.sources?.[0][1] || 'https://www.youtube.com/watch?v=ooGKNwJWdb8'
   }
   return `<title>${escape(article.title)}</title>
 <meta name="description" content="${escape(article.description)}">
 <link rel="canonical" href="${escape(url)}">
-${[['en', articles['en-US'].path], ['zh-Hans', articles['zh-CN'].path], ['x-default', articles['en-US'].path]].map(([lang, path]) => `<link rel="alternate" hreflang="${lang}" href="${escape(origin + path)}">`).join('\n')}
+${[['en', variants['en-US'].path], ['zh-Hans', variants['zh-CN'].path], ['x-default', variants['en-US'].path]].map(([lang, path]) => `<link rel="alternate" hreflang="${lang}" href="${escape(origin + path)}">`).join('\n')}
 <meta property="og:type" content="article">
 <meta property="og:title" content="${escape(article.title)}">
 <meta property="og:description" content="${escape(article.description)}">

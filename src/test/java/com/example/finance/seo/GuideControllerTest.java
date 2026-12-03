@@ -72,7 +72,7 @@ class GuideControllerTest {
     }
 
     @Test
-    void sitemapContainsAllGuides() throws Exception {
+    void sitemapContainsGuidesAndResearchArticles() throws Exception {
         var repository = mock(YoutubeVideoRepository.class);
         when(repository.findPublicVideos()).thenReturn(List.of());
         var controller = new SitemapController();
@@ -83,7 +83,12 @@ class GuideControllerTest {
         var factory = DocumentBuilderFactory.newInstance();
         factory.setNamespaceAware(true);
         var document = factory.newDocumentBuilder().parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
-        assertThat(document.getElementsByTagNameNS("http://www.sitemaps.org/schemas/sitemap/0.9", "url").getLength()).isEqualTo(14);
+        assertThat(document.getElementsByTagNameNS("http://www.sitemaps.org/schemas/sitemap/0.9", "url").getLength()).isEqualTo(4 + catalog.all().size() + 2 * ResearchArticleCatalog.slugs().size());
         for (var guide : catalog.all()) assertThat(xml).contains("<loc>" + "https://www.xlearning.top" + guide.getPath() + "</loc>");
+        for (String slug : ResearchArticleCatalog.slugs()) {
+            assertThat(xml).contains(
+                    "<loc>https://www.xlearning.top/articles/" + slug + "</loc>",
+                    "<loc>https://www.xlearning.top/zh/articles/" + slug + "</loc>");
+        }
     }
 }

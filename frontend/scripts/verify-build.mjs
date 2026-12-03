@@ -53,8 +53,9 @@ for (const [name, document] of [['index.html', html], ['home.html', home], ['hom
 }
 
 // Article SEO must be present in the initial HTML, not added only by the client.
-const { ARTICLE_VARIANTS } = await import('../src/features/articles/index.js')
-for (const article of Object.values(ARTICLE_VARIANTS)) {
+const { articleEntries, articleAlternates } = await import('../src/features/articles/index.js')
+for (const [, article] of articleEntries) {
+  const variants = articleAlternates(article)
   const document = await readFile(resolve(dist, article.file), 'utf8')
   assert(document.includes(`<html lang="${article.lang}">`))
   assert.equal((document.match(/<h1[\s>]/g) || []).length, 1)
@@ -63,17 +64,28 @@ for (const article of Object.values(ARTICLE_VARIANTS)) {
   const canonical = document.match(/<link rel="canonical" href="([^"]+)"/)[1]
   const origin = new URL(canonical).origin
   assert.equal(canonical, origin + article.path)
-  assert(document.includes(`hreflang="en" href="${origin}${ARTICLE_VARIANTS['en-US'].path}"`))
-  assert(document.includes(`hreflang="zh-Hans" href="${origin}${ARTICLE_VARIANTS['zh-CN'].path}"`))
+  assert(document.includes(`hreflang="en" href="${origin}${variants['en-US'].path}"`))
+  assert(document.includes(`hreflang="zh-Hans" href="${origin}${variants['zh-CN'].path}"`))
   const schema = JSON.parse(document.match(/<script id="article-schema" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
   assert.equal(schema['@type'], 'Article')
   assert.equal(schema.mainEntityOfPage, canonical)
   assert.equal(schema.inLanguage, article.lang)
+  assert.equal(schema.isBasedOn, article.sources?.[0][1] || 'https://www.youtube.com/watch?v=ooGKNwJWdb8')
+  for (const [, related] of articleEntries.filter(([, related]) => related.lang === article.lang && related !== article)) {
+    assert(document.includes(`href="${related.path}"`), `Missing related article link: ${related.path}`)
+  }
   assert.equal((document.match(/application\/ld\+json/g) || []).length, 1)
+  if (article.video) {
+    assert(document.includes(`href="/video/${article.video.id}"`))
+    assert(document.includes(`href="/transcribe?videoId=${article.video.id}"`))
+    for (const [seconds] of Object.values(article.video.chapters)) {
+      assert(document.includes(`watch?v=${article.video.id}&amp;t=${seconds}s`))
+    }
+  }
   for (const section of article.sections) assert(document.includes(`id="${section[0]}"`))
   for (const [question, answer] of article.faq) {
     assert(document.includes(question)); assert(document.includes(answer))
   }
   for (const match of document.matchAll(/(?:src|href)="(\/assets\/[^"?#]+)(?:[?#][^"]*)?"/g)) await access(resolve(dist, `.${match[1]}`))
 }
-console.log('Verified both article documents: content, canonical, hreflang, schema, FAQ, and assets')
+console.log('Verified all article documents: content, canonical, hreflang, schema, FAQ, and assets')

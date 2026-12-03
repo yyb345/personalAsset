@@ -1,11 +1,13 @@
 package com.example.finance;
 
+import com.example.finance.seo.ResearchArticleCatalog;
 import com.example.finance.seo.SiteProperties;
 import org.jsoup.Jsoup;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -35,17 +37,20 @@ public class HomeController {
         return ResponseEntity.status(301).location(URI.create("/zh/")).build();
     }
 
-    @GetMapping("/articles/jeff-dean-discovery-loop-ai-scientific-discovery")
-    public ResponseEntity<String> discoveryLoopEnglish() throws IOException {
-        return renderArticle("article-discovery-loop-en.html", "/articles/jeff-dean-discovery-loop-ai-scientific-discovery");
+    @GetMapping("/articles/{slug}")
+    public ResponseEntity<String> englishArticle(@PathVariable String slug) throws IOException {
+        return renderArticle(slug, false);
     }
 
-    @GetMapping("/zh/articles/jeff-dean-discovery-loop-ai-scientific-discovery")
-    public ResponseEntity<String> discoveryLoopChinese() throws IOException {
-        return renderArticle("article-discovery-loop-zh.html", "/zh/articles/jeff-dean-discovery-loop-ai-scientific-discovery");
+    @GetMapping("/zh/articles/{slug}")
+    public ResponseEntity<String> chineseArticle(@PathVariable String slug) throws IOException {
+        return renderArticle(slug, true);
     }
 
-    private ResponseEntity<String> renderArticle(String file, String path) throws IOException {
+    private ResponseEntity<String> renderArticle(String slug, boolean chinese) throws IOException {
+        String file = ResearchArticleCatalog.file(slug, chinese);
+        if (file == null) return ResponseEntity.notFound().build();
+        String path = ResearchArticleCatalog.path(slug, chinese);
         var resource = new ClassPathResource("static/" + file);
         if (!resource.exists()) return ResponseEntity.notFound().build();
         var document = Jsoup.parse(resource.getContentAsString(StandardCharsets.UTF_8));
@@ -53,10 +58,8 @@ public class HomeController {
         document.select("link[rel=canonical]").attr("href", site.url(path));
         document.select("meta[property=og:url]").attr("content", site.url(path));
         document.select("link[rel=alternate][hreflang]").forEach(link -> {
-            String alternatePath = "zh-Hans".equals(link.attr("hreflang"))
-                ? "/zh/articles/jeff-dean-discovery-loop-ai-scientific-discovery"
-                : "/articles/jeff-dean-discovery-loop-ai-scientific-discovery";
-            link.attr("href", site.url(alternatePath));
+            boolean chineseAlternate = "zh-Hans".equals(link.attr("hreflang"));
+            link.attr("href", site.url(ResearchArticleCatalog.path(slug, chineseAlternate)));
         });
         var schema = document.getElementById("article-schema");
         if (schema != null) {

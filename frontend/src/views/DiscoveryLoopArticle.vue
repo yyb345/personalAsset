@@ -2,9 +2,12 @@
 import { computed } from 'vue'
 import BrandLogo from '@/components/BrandLogo.vue'
 import { useRoute } from 'vue-router'
-import { ARTICLE_VARIANTS, articleForPath } from '@/features/articles'
+import { articleAlternates, articleEntries, articleForPath } from '@/features/articles'
 const route = useRoute()
-const article = computed(() => articleForPath(route.path) || ARTICLE_VARIANTS['en-US'])
+const article = computed(() => articleForPath(route.path))
+const variants = computed(() => articleAlternates(article.value))
+const related = computed(() => articleEntries.map(([, item]) => item)
+  .filter(item => item.lang === article.value.lang && item !== article.value))
 const zh = computed(() => article.value.lang === 'zh-CN')
 const text = (cn, en) => zh.value ? cn : en
 </script>
@@ -14,24 +17,32 @@ const text = (cn, en) => zh.value ? cn : en
     <header class="research-header">
       <BrandLogo :aria-label="text('X Learning 首页', 'X Learning Home')" />
       <nav aria-label="Language / 语言">
-        <router-link v-for="(variant, locale) in ARTICLE_VARIANTS" :key="locale" :to="variant.path" :lang="variant.lang" :aria-current="variant.path === article.path ? 'page' : undefined">{{ locale === 'zh-CN' ? '中文' : 'English' }}</router-link>
+        <router-link v-for="(variant, locale) in variants" :key="locale" :to="variant.path" :lang="variant.lang" :aria-current="variant.path === article.path ? 'page' : undefined">{{ locale === 'zh-CN' ? '中文' : 'English' }}</router-link>
       </nav>
     </header>
     <main>
       <div class="research-hero">
-        <p class="research-eyebrow">AI FOR SCIENCE · STANFORD HAI</p>
+        <p class="research-eyebrow">AI FOR SCIENCE · {{ article.video?.channel || 'Stanford HAI' }}</p>
         <h1>{{ article.title }}</h1>
         <p class="research-deck">{{ article.description }}</p>
-        <div class="research-meta"><span>Jeff Dean × Fei-Fei Li</span><span>{{ text('原视频 48:22 · 演讲解读', '48:22 source video · Talk analysis') }}</span></div>
-        <a class="research-watch" href="/transcribe?videoId=ooGKNwJWdb8">{{ text('观看视频与英文字幕', 'Watch the video and read the transcript') }} <span aria-hidden="true">↗</span></a>
+        <div v-if="article.video?.speaker" class="research-meta">
+          <span>{{ article.video.speaker }}</span>
+          <span>{{ text(`原视频约 ${article.video.duration} 分钟 · 访谈解读`, `About ${article.video.duration} min · Interview analysis`) }}</span>
+        </div>
+        <div v-else-if="!article.sources" class="research-meta"><span>Jeff Dean × Fei-Fei Li</span><span>{{ text('原视频 48:22 · 演讲解读', '48:22 source video · Talk analysis') }}</span></div>
+        <a class="research-watch" :href="`/transcribe?videoId=${article.video?.id || 'ooGKNwJWdb8'}`">{{ text('观看视频与英文字幕', 'Watch the video and read the transcript') }} <span aria-hidden="true">↗</span></a>
       </div>
       <div class="research-layout">
         <aside class="research-toc"><nav :aria-label="text('文章目录', 'Table of contents')"><p>{{ text('文章目录', 'In this article') }}</p><a v-for="section in article.sections" :key="section[0]" :href="`#${section[0]}`">{{ section[1] }}</a><a href="#faq">{{ text('常见问题', 'Frequently asked questions') }}</a></nav></aside>
         <article class="research-body" :lang="article.lang">
-          <p class="research-note">{{ text('本文根据视频字幕进行主题整理与中文改写，并非逐字翻译。公司方向与进展按演讲时的表述呈现。', 'This article is a thematic adaptation of the video transcript, rather than a verbatim transcript. Company plans and progress reflect statements made during the talk.') }}</p>
+          <p v-if="article.video?.speaker" class="research-note">{{ text('本文根据视频字幕整理。文中的工作流程和 PR 数量来自 Lauren Tan 在访谈中的描述。', 'This article is based on the video transcript. The workflow and pull request figures reflect Lauren Tan’s account in the interview.') }}</p>
+          <p v-else-if="!article.sources" class="research-note">{{ text('本文根据视频字幕进行主题整理与中文改写，并非逐字翻译。公司方向与进展按演讲时的表述呈现。', 'This article is a thematic adaptation of the video transcript, rather than a verbatim transcript. Company plans and progress reflect statements made during the talk.') }}</p>
           <p v-for="paragraph in article.intro" :key="paragraph">{{ paragraph }}</p>
           <section v-for="section in article.sections" :id="section[0]" :key="section[0]">
             <h2>{{ section[1] }}</h2>
+            <p v-if="article.video?.chapters[section[0]]">
+              <a :href="`${article.sources[0][1]}&t=${article.video.chapters[section[0]][0]}s`">{{ text('观看片段', 'Watch this section') }} · {{ article.video.chapters[section[0]][1] }}</a>
+            </p>
             <template v-for="(paragraph, index) in section[2]" :key="paragraph">
               <p>{{ paragraph }}</p>
               <ol v-if="index === 0 && section[0] === 'discovery-loop'"><li v-for="item in section[3]" :key="item">{{ item }}</li></ol>
@@ -39,7 +50,11 @@ const text = (cn, en) => zh.value ? cn : en
             <ul v-if="section[3] && section[0] !== 'discovery-loop'"><li v-for="item in section[3]" :key="item">{{ item }}</li></ul>
           </section>
           <section id="faq"><h2>{{ text('常见问题', 'Frequently asked questions') }}</h2><div v-for="[question, answer] in article.faq" :key="question" class="research-faq"><h3>{{ question }}</h3><p>{{ answer }}</p></div></section>
-          <footer class="research-sources"><h2>{{ text('内容来源', 'Sources') }}</h2><p><a href="https://www.youtube.com/watch?v=ooGKNwJWdb8">Stanford HAI — Confronting Our AI Future: Closing Keynote “Discovery Loop” with Jeff Dean and Fei-Fei Li</a></p><p><a href="https://www.xlearning.top/transcribe?videoId=ooGKNwJWdb8">{{ text('X Learning 视频字幕', 'X Learning video transcript') }}</a></p></footer>
+          <footer class="research-sources"><h2>{{ text('内容来源', 'Sources') }}</h2><template v-if="article.sources"><p v-for="[label, url] in article.sources" :key="url"><a :href="url">{{ label }}</a></p></template><template v-else><p><a href="https://www.youtube.com/watch?v=ooGKNwJWdb8">Stanford HAI — Confronting Our AI Future: Closing Keynote “Discovery Loop” with Jeff Dean and Fei-Fei Li</a></p><p><a href="https://www.xlearning.top/transcribe?videoId=ooGKNwJWdb8">{{ text('X Learning 视频字幕', 'X Learning video transcript') }}</a></p></template></footer>
+          <nav class="research-sources" :aria-label="text('延伸阅读', 'Related articles')">
+            <h2>{{ text('延伸阅读', 'Related articles') }}</h2>
+            <ul><li v-for="item in related" :key="item.path"><router-link :to="item.path">{{ item.title }}</router-link></li></ul>
+          </nav>
         </article>
       </div>
     </main>

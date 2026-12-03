@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile, rm } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { ARTICLE_VARIANTS, articleHead } from '../src/features/articles/index.js'
+import { articleEntries, articleHead } from '../src/features/articles/index.js'
 import { HOME_VARIANTS } from '../src/features/homepage/metadata.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -46,7 +46,7 @@ for (const [locale, variant] of Object.entries(HOME_VARIANTS)) {
 }
 // Article documents include the full body and reciprocal language metadata before JavaScript runs.
 collect('src/views/DiscoveryLoopArticle.vue')
-for (const [locale, article] of Object.entries(ARTICLE_VARIANTS)) {
+for (const [locale, article] of articleEntries) {
   const body = await render(locale, article.path)
   assert(body.includes(article.title), 'Article body must contain its heading')
   const html = shell

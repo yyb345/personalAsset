@@ -1,0 +1,269 @@
+function videoArticle(slug, video, english, chinese) {
+  const sources = [
+    [video.title, `https://www.youtube.com/watch?v=${video.id}`],
+    ['xLearning · Transcript / 字幕', `/video/${video.id}`]
+  ]
+  return Object.fromEntries([
+    ['en-US', 'en', 'en_US', '', 'en', english],
+    ['zh-CN', 'zh-CN', 'zh_CN', '/zh', 'zh', chinese]
+  ].map(([locale, lang, ogLocale, prefix, suffix, content]) => [locale, {
+    path: `${prefix}/articles/${slug}`,
+    file: `article-${slug}-${suffix}.html`,
+    lang, ogLocale, sources, video, ...content
+  }]))
+}
+
+export default [
+  videoArticle('jeff-dean-tpu-inference-startup-school', {
+    id: 'CxXgV54KzpQ', channel: 'Y Combinator',
+    title: 'Jeff Dean: The 1% Rule for Building in AI',
+    chapters: { memory: [160, '02:40'], tpu: [358, '05:58'], context: [971, '16:11'], agents: [1333, '22:13'] }
+  }, {
+    title: 'Why Google Built the TPU: Jeff Dean on AI Inference and the Cost of Scale',
+    description: 'Jeff Dean explains the speech recognition estimate behind Google’s TPU, the role of inference latency, and why long-running agents need feedback.',
+    intro: [
+      'At Y Combinator Startup School, Jeff Dean recalled a simple estimate: if people used Google speech recognition for even a few minutes a day, running the improved model on the existing infrastructure could roughly double the server fleet. That estimate helped motivate the TPU.',
+      'Across the conversation with Diana Hu, Dean returns to the same question: what would you build differently if the cost, speed, or capacity you have been assuming changed?'
+    ],
+    sections: [
+      ['memory', 'When the Google Search index fit in RAM', [
+        'The conversation starts with an earlier example. Once enough aggregate memory was available across Google’s machines, Dean and Sanjay Ghemawat could serve the search index from RAM. That changed the latency of looking up index data previously served from disk.',
+        'The threshold mattered more than a small improvement in any one machine. An estimate of the total index size against aggregate RAM exposed the point where an alternative architecture became feasible.'
+      ]],
+      ['tpu', 'The speech recognition estimate that led to TPUs', [
+        'Dean describes the improved speech model as both more accurate and more expensive to run. Three minutes per user per day sounds small. Applied across the user base, the same assumption pointed to a sharp increase in demand for inference, the work of running a trained model on new inputs.',
+        'The TPU concentrated hardware on low-precision dense linear algebra, a workload common in machine learning. In the interview, Dean connects that decision to a broader opportunity for inference hardware. When a system calls models repeatedly, each call’s latency and energy cost contribute to the budget of the full task.'
+      ]],
+      ['context', 'What context engineering adds to the model', [
+        'Dean describes a system that can retrieve information for a particular problem, reuse information from past work, and call tools. A retrieved document can become explicit input at the moment the model needs it. The system has to decide which information is relevant and which tools can turn that information into progress.',
+        'For example, a support agent investigating an old ticket benefits from the version of the product documented at the time of the ticket. Giving it a larger context window leaves the retrieval decision open.'
+      ]],
+      ['agents', 'Why long-running agents lose their way', [
+        'Dean identifies a familiar failure mode: the agent reaches a step unlike the tasks it has learned to handle, and performance degrades. He discusses giving the model skills and hints, and evaluating several attempted approaches so promising work can continue.',
+        'This is where the conversation meets Discovery Loop. Running longer increases the opportunity to explore. Periodic feedback helps the system decide which experiments or branches are worth that time.'
+      ]]
+    ],
+    faq: [
+      ['Was the TPU originally motivated by training or inference?', 'The story Dean tells concerns the cost of serving a trained speech recognition model at scale.'],
+      ['What does inference latency mean for an agent?', 'It is the time a model call takes during use. In a workflow with several dependent calls, those waits accumulate before the user gets a result.']
+    ]
+  }, {
+    title: 'Google 为什么做 TPU？Jeff Dean 谈 AI 推理成本与规模化',
+    description: '从 Jeff Dean 在 YC Startup School 的访谈出发，拆解语音识别、TPU 的由来、推理延迟和长任务智能体的反馈机制。',
+    intro: [
+      '在 Y Combinator 的 Startup School 对谈中，Jeff Dean 回忆了一次粗算：如果每个用户每天用几分钟语音识别，新一代模型就可能让 Google 需要大约两倍的服务器。这笔账推动了 TPU 的研发。',
+      '从搜索索引到推理芯片，再到智能体，Dean 和 Diana Hu 反复讨论同一个问题：如果成本、速度或容量的假设变了，系统可以怎么重新设计？'
+    ],
+    sections: [
+      ['memory', '搜索索引什么时候可以全部放进内存？', [
+        '访谈先回顾了 Google 搜索早期的一个设计变化。机器的总内存足以容纳搜索索引后，Dean 和 Sanjay Ghemawat 可以让查询从内存读取索引，缩短此前访问磁盘的等待。',
+        '这项变化依赖的是一个容量门槛。把索引大小和整个集群的内存放在一起估算，就能看到另一种架构何时可行。'
+      ]],
+      ['tpu', '语音识别怎么推动了第一代 TPU？', [
+        'Dean 提到，当时深度学习让语音识别更准确，同时也让每次请求更贵。单看每位用户每天三分钟，用量很小。乘以用户总数后，推理规模就变成了基础设施问题。这里的推理是指用训练好的模型处理新输入。',
+        'TPU 将芯片资源集中在机器学习中常见的低精度稠密线性代数运算上。Dean 也把这件事联系到今天的推理系统。智能体会反复调用模型，每次的等待和能耗都会计入整个任务的开销。'
+      ]],
+      ['context', '上下文工程给模型提供了什么？', [
+        'Dean 描述的系统可以检索当前问题需要的信息，复用以前获取的资料，并调用工具。相关文档可以在处理具体问题时直接进入模型上下文。系统还要判断哪些资料值得检索、哪些工具有助于推进工作。',
+        '例如，处理一条历史客服工单时，需要检索工单发出时对应的产品版本。即便模型能读更多文字，系统仍需选对文档。'
+      ]],
+      ['agents', '长任务智能体为什么会中途失去方向？', [
+        'Dean 提到，智能体可能在任务中走到训练时较少见的步骤，表现随之下降。他谈到两种应对思路：用技能和提示缩小探索方向，或者由多个尝试并行探索，再评估哪些路线值得继续。',
+        '这也和 Discovery Loop 的实验反馈相连。运行时间变长，就能探索更多可能性；阶段性反馈帮助系统决定把时间花在哪些尝试上。'
+      ]]
+    ],
+    faq: [
+      ['这段访谈里的 TPU 起因是训练还是推理？', 'Dean 回顾的是如何大规模服务已经训练好的语音识别模型，也就是推理成本。'],
+      ['推理延迟为什么会影响智能体？', '如果后一步要等待前一步的模型输出，多次调用的等待时间就会累积到整个任务里。']
+    ]
+  }),
+  videoArticle('yc-agent-harness-context-engineering', {
+    id: 'n9xKblqyQ28', channel: 'Y Combinator',
+    title: 'Why The Harness Matters More Than The Model | YC Paper Club',
+    chapters: { harness: [1115, '18:35'], memory: [1310, '21:50'], budget: [3436, '57:16'] }
+  }, {
+    title: 'What Is an AI Agent Harness? Context, Memory, and Tools from YC Paper Club',
+    description: 'A transcript-based explainer of agent harnesses, Prime Agent’s layered context, and how YC’s internal agent uses goal budgets.',
+    intro: [
+      'An agent harness is the software around a language model that gives it access to tools, an execution environment, and state that can persist between calls. YC Paper Club illustrates how those pieces change what an agent can accomplish with a fixed set of model weights.',
+      'The talks cover both a research-oriented harness and YC’s internal agent for office work. The useful comparison is what each system lets the model read, change, and keep while it works.'
+    ],
+    sections: [
+      ['harness', 'What does the harness actually provide?', [
+        'In the Prime Agent segment, Seth Karten starts with a model that receives tokens and proposes a next step. The harness connects that step to actions such as reading a file or delegating a piece of work. It can then return the result to the model so the next decision uses evidence from the environment.',
+        'The session structure separates a root agent coordinating the project from subagents handling narrower tasks. For example, one subagent can gather examples while another checks a constraint. The root still needs a clear record of what each branch found.'
+      ]],
+      ['memory', 'Why compare agent context to a cache?', [
+        'Karten compares different places to retain information. The active context holds information the model can see now. A live program can hold intermediate data in variables. The file system can persist artifacts beyond the active interaction.',
+        'Compaction summarizes earlier context to reclaim space. It can drop an exact value or the reason a decision was made. On a report-writing task, it helps to keep the raw evidence in a file and pass the model a short summary with a reference back to it.'
+      ]],
+      ['budget', 'Why did YC experiment with a minimum effort budget?', [
+        'In the segment on YC’s internal agent, the speakers describe a system that sometimes gave up early despite having access to capable tools. They experimented with allocating a minimum amount of elapsed time or token spend to selected goals.',
+        'That experiment answers a different question from a spending cap. A minimum encourages further checking when the first attempt is incomplete. An upper limit and a clear completion condition still matter if the agent is going to run unattended.'
+      ]]
+    ],
+    faq: [
+      ['How is an agent harness related to context engineering?', 'Context engineering organizes what the model sees at each step. The harness also manages actions, tools, execution, and persistent state.'],
+      ['How should I compare two harnesses?', 'Keep the model and tasks fixed, document tools and compute budgets, and compare completion quality, elapsed time, and cost together.']
+    ]
+  }, {
+    title: 'AI Agent Harness 是什么？YC Paper Club 讲透上下文、记忆和工具',
+    description: '从 YC Paper Club 原视频解读 Agent Harness 的职责、Prime Agent 的分层上下文，以及 YC 内部智能体如何为目标分配预算。',
+    intro: [
+      'AI Agent Harness 是语言模型周围的运行层。它让模型可以调用工具、在执行环境里完成操作，并保留跨调用的工作状态。YC Paper Club 用几个系统说明，模型权重固定时，运行层依然会影响智能体能完成哪些任务。',
+      '演讲既介绍了研究项目 Prime Agent，也介绍了 YC 内部办公智能体。可以沿着三个问题来听：模型能读什么、能改什么、做完一轮之后能留下什么？'
+    ],
+    sections: [
+      ['harness', 'Harness 具体给智能体提供什么？', [
+        'Seth Karten 在 Prime Agent 的环节从模型的输入输出说起。模型收到 token 后提出下一步，运行层把这一步连接到读取文件、委派任务等操作，再把操作结果交回模型，让下一步可以利用外部反馈。',
+        'Prime Agent 的主会话协调项目，子智能体负责更小的任务。比如一个分支收集例子，另一个检查约束，主会话需要拿到各自的发现，才能决定下一步。'
+      ]],
+      ['memory', '为什么把上下文比作多层缓存？', [
+        'Karten 区分了几种保存信息的位置。活跃上下文是模型当下能看到的内容，运行中的程序可以用变量保存中间数据，文件系统可以在当前交互结束后继续保留产物。',
+        '上下文压缩会摘要早期对话来腾出空间，也可能丢掉精确数值或某个决策的理由。以写报告为例，可以让模型读取简短的工作摘要，同时把原始证据保存在文件里供回查。'
+      ]],
+      ['budget', 'YC 为什么给部分任务设置最低投入？', [
+        'YC 内部团队发现，工具已经给到位，智能体仍可能过早结束。为此，他们试着给部分任务设定最低运行时间或 token 投入，避免第一种办法效果不佳时就停止。',
+        '最低投入鼓励系统再核查几次，预算上限则控制成本。要让任务在无人值守时运行，还需要给出明确的完成条件，才能知道什么时候该停。'
+      ]]
+    ],
+    faq: [
+      ['Agent Harness 和上下文工程是什么关系？', '上下文工程安排模型在每一步看到什么。Harness 还负责工具、操作执行和持久状态。'],
+      ['怎样比较两个 Harness？', '固定模型与任务，记录工具和计算预算，再一起比较完成质量、耗时和成本。']
+    ]
+  }),
+  videoArticle('mit-sara-beery-introduction-to-deep-learning', {
+    id: '6FkRvTtUc-o', channel: 'MIT OpenCourseWare',
+    title: 'Lec 01. Introduction to Deep Learning',
+    chapters: { definition: [74, '01:14'], activation: [1945, '32:25'], capacity: [2754, '45:54'], loss: [3097, '51:37'] }
+  }, {
+    title: 'MIT Deep Learning Lecture 1 Explained: Neural Networks, ReLU, and Cross-Entropy',
+    description: 'Follow Sara Beery’s MIT 6.7960 introduction to neural networks, activation functions, overfitting, and the loss used to train an image classifier.',
+    intro: [
+      'In the first MIT 6.7960 lecture, Sara Beery introduces deep learning through two ideas: build a function from layers and learn its parameters with gradients. The lecture connects those ideas to the practical choices behind a classifier.',
+      'Use the timestamps to move from what a network represents to how a training example changes its weights.'
+    ],
+    sections: [
+      ['definition', 'What makes a network deep?', [
+        'A neural network composes transformations that act on the representation produced by the previous layer. Each layer has parameters, such as weights and biases. Training adjusts those parameters after evaluating the network’s outputs.',
+        'The activation between layers matters. With only affine layers, composing several of them still produces an affine function. A nonlinear activation allows the composition to represent relationships that a single affine map cannot express.'
+      ]],
+      ['activation', 'Why do activation functions affect learning?', [
+        'Beery discusses the way tanh and sigmoid flatten at large input magnitudes. In these regions, small changes to the input produce very small changes in the output, so gradients can carry little training signal through the activation.',
+        'ReLU sets negative inputs to zero and passes positive inputs through. On the positive side its slope is one. Its flat negative side still matters: a unit whose inputs stay negative can receive zero gradient through that activation.'
+      ]],
+      ['capacity', 'What is the difference between overparameterization and overfitting?', [
+        'Overparameterization describes model capacity relative to a task or its data. Overfitting describes a pattern of results: a model fits the training examples well and performs poorly on examples it has not seen.',
+        'Beery connects this distinction to data coverage and compute. A larger network can fit more relationships, while learning a useful one depends on what the training set represents. To evaluate the difference in practice, compare training performance with performance on data set aside from the start.'
+      ]],
+      ['loss', 'What does cross-entropy teach a classifier?', [
+        'For an image labeled clownfish, the lecture uses a one-hot target vector with the clownfish entry set to one. In the usual softmax classification setting, cross-entropy for that example is the negative log of the score assigned to the correct class after normalization.',
+        'Predicting the right class barely ahead of its neighbors can still incur substantial loss. Gradients from the loss tell the optimizer how to change the weights. Separate evaluation is needed to see whether scores of similar confidence correspond to similar real-world accuracy.'
+      ]]
+    ],
+    faq: [
+      ['What should I learn before watching MIT 6.7960 Lecture 1?', 'Matrix multiplication, the derivative of a scalar function, and basic probability notation will make the examples easier to follow.'],
+      ['When is cross-entropy discussed?', 'The lecture introduces cross-entropy around 51:37 in the image classification example.']
+    ]
+  }, {
+    title: 'MIT 深度学习第一课解读：神经网络、ReLU 与交叉熵',
+    description: '结合 Sara Beery 的 MIT 6.7960 第一讲与视频时间点，理解非线性激活、过拟合和图像分类中的交叉熵损失。',
+    intro: [
+      'Sara Beery 在 MIT 6.7960 第一讲里用两条线索介绍深度学习：由多层变换构造函数，再用梯度学习其中的参数。课程用分类器把抽象定义和训练时的实际选择连起来。',
+      '可以按时间点回看，从网络能够表达什么，一步步看到一条训练样本怎样影响权重。'
+    ],
+    sections: [
+      ['definition', '神经网络的“深”指什么？', [
+        '神经网络将多层变换组合起来，后一层使用前一层提供的表示。每层可以包含权重和偏置等参数，训练根据网络的输出调整这些参数。',
+        '关键在于层与层之间的激活函数。如果只叠加带偏置的线性层，整体依旧是仿射变换。加入非线性后，网络才能表示单次仿射变换无法表达的关系。'
+      ]],
+      ['activation', '激活函数为什么会影响训练？', [
+        '课上用 tanh 和 sigmoid 说明饱和现象。当输入的绝对值很大时，曲线逐渐变平，输入的微小变化几乎不影响输出，传回去的梯度也可能很小。',
+        'ReLU 把负输入置零，并保留正输入。它在正区间的斜率为一，负区间仍然是平的。如果某个单元的输入持续落在负区间，通过这个激活函数的梯度就可能一直为零。'
+      ]],
+      ['capacity', '过参数化和过拟合有什么区别？', [
+        '过参数化描述的是模型相对于任务或数据的容量。过拟合描述的是实际表现：训练样本拟合得很好，换成没有见过的样本，效果却变差。',
+        'Beery 还把这个问题联系到数据覆盖范围与计算资源。更大的网络能拟合更多关系，是否能学到可泛化的关系，也取决于训练数据有没有覆盖目标场景。可以用事先留出的数据对照训练表现。'
+      ]],
+      ['loss', '交叉熵怎样教分类器认出小丑鱼？', [
+        '课堂用小丑鱼图像举例。正确类别用 one-hot 向量表示，小丑鱼的位置是 1，其他位置是 0。在常见的 softmax 分类场景里，这条样本的交叉熵等于归一化后分给正确类别的分数取负对数。',
+        '正确类别即使排名第一，只要分数仍然偏低，损失就可能较大。优化器利用损失的梯度调整权重。分数能否解释成可靠的置信度，还要用另外的数据检验。'
+      ]]
+    ],
+    faq: [
+      ['看 MIT 6.7960 第一讲需要哪些基础？', '熟悉矩阵乘法、一元函数求导和基本概率记号，会更容易跟上例子。'],
+      ['交叉熵在视频哪一段？', '约 51:37 开始讲图像分类中的交叉熵，随后用小丑鱼等类别举例。']
+    ]
+  }),
+  videoArticle('lauren-tan-pstack-ai-coding-agents', {
+    id: '6hxp0SpGxz8', channel: 'AI Insider', speaker: 'Lauren Tan', duration: 65,
+    title: 'Lauren Tan Reveals How 30+ AI Agents Ship PRs While You Sleep',
+    chapters: { trust: [58, '00:58'], verify: [947, '15:47'], loops: [2154, '35:54'], merge: [3131, '52:11'], skills: [3600, '1:00:00'] }
+  }, {
+    title: 'Lauren Tan’s pstack Workflow for AI Coding Agents and Overnight PRs',
+    description: 'How Lauren Tan uses pstack skills, verification loops, and cloud agents to handle pull requests in parallel, and where she draws the line on automatic merging.',
+    intro: [
+      'In an AI Insider interview, Lauren Tan describes waking up to pull requests that her coding agents had already merged. The agents could run the application, test changes, and iterate on failures while she was away. That workflow came after she invested in ways for an agent to check its own work.',
+      'Her examples explain how pstack skills, background sessions, and review fit together. The reported PR totals describe her own workflow. To assess the approach in another repository, start by looking at what its checks actually establish.'
+    ],
+    sections: [
+      ['trust', 'What is the trust ladder for coding agents?', [
+        'Tan recalls spending hours supervising a single coding agent on a side project. Each time she had to inspect the result and tell the agent what happened, she became part of its feedback loop.',
+        'She describes increasing an agent’s scope as its work becomes easier to verify. A team can apply that idea by starting with one repeatable task and requiring the agent to produce evidence that a reviewer can check. The evidence might be a test result and a short explanation of what the test covers.'
+      ]],
+      ['verify', 'What does a pstack verification skill do?', [
+        'Tan describes giving the agent a way to run the app and interact with it like a user. It can collect traces or snapshots while checking the result, then use what it observes to decide whether another change is needed.',
+        'For example, imagine fixing a filter that resets when a user changes pages. A check could reproduce the reset before the patch, repeat the same interaction afterward, and test that changing the filter still returns the correct results. A passing build covers a different part of that change.'
+      ]],
+      ['loops', 'How do the inner and outer loops work together?', [
+        'The inner loop lives inside a single task: make a change, observe the result, and revise. The outer loop finds and triages work. Tan describes a routine that notices a bug report and has an agent check whether the behavior still occurs on the main branch.',
+        'Once distinct tasks are ready, background agents can work on different areas. Tan mentions separate efforts for desktop performance, reported bugs, and an exploratory rewrite. Parallel sessions are easiest to review when each has a defined scope and a visible result.'
+      ]],
+      ['merge', 'When does Tan let agents merge their own PRs?', [
+        'Tan says she sometimes reviews a PR after it lands. In that setup, verifier agents run the application, exercise workflows, and look for regressions. A failed check can send the implementation through another round of changes. Running several verifiers also increases token use.',
+        'Later in the interview, the speakers discuss how easy it is to recover from a change. A reversible interface fix and a migration that can destroy data call for different evidence and review. For a data migration, a dry run, recovery plan, and human approval may be appropriate before merge.'
+      ]],
+      ['skills', 'How do repeated corrections become reusable skills?', [
+        'Near the end, the speakers suggest looking back through agent sessions for corrections you keep repeating. Write the underlying process as a reusable skill, including the point where the agent should check its work.',
+        'A concrete rule such as “test both the first and second page after changing pagination” is easier to apply and assess than a general request to be thorough. If the same failure still recurs, inspect whether the skill was loaded and whether the available tools let the agent run the check.'
+      ]]
+    ],
+    faq: [
+      ['What is pstack in Lauren Tan’s workflow?', 'It is the skill collection and workflow she discusses for guiding agents through repeatable engineering work, including verification.'],
+      ['How should a team measure an overnight agent workflow?', 'Track which tasks pass their acceptance checks, how often changes need follow-up fixes or reverts, and what they cost in reviewer time and model usage.']
+    ]
+  }, {
+    title: 'Lauren Tan 的 pstack 工作流：AI 编程智能体如何并行提交 PR',
+    description: '结合 Lauren Tan 的访谈字幕，拆解 pstack 技能、验证循环、云端并行任务和自动合并 PR 的适用边界。',
+    intro: [
+      'Lauren Tan 在 AI Insider 的访谈中说，自己有时早上醒来，编程智能体已经合并了部分 PR。实际让她能离开电脑的，是智能体可以运行应用、验证修改，并根据失败结果继续迭代。',
+      '这篇文章沿着访谈拆解 pstack 技能、后台任务和代码审查怎样配合。视频提到的 PR 数量是 Tan 对个人工作流的描述。换到自己的项目，可以先看当前验证能证明什么。'
+    ],
+    sections: [
+      ['trust', '编程智能体的“信任阶梯”是什么？', [
+        'Tan 回忆，做个人项目时，她曾花好几个小时盯着同一个智能体。只要智能体还需要她手动查看结果、再把发生了什么告诉它，她就是反馈循环的一环。',
+        '她描述的做法是随着验证能力的提升逐步扩大任务范围。可以先拿一项规则明确、能反复复查的任务，要求智能体附上证据，例如具体的测试结果和测试覆盖的场景。'
+      ]],
+      ['verify', 'pstack 的验证技能具体做什么？', [
+        'Tan 描述的验证方式会运行应用，像真实用户一样操作，必要时收集运行轨迹或界面快照。智能体根据观察结果判断修改是否奏效，以及还需不需要再改一轮。',
+        '例如，修复翻页后筛选条件被重置的问题，可以先复现故障，修改后重复同一套操作，再检查切换筛选条件是否仍能返回正确结果。编译通过只覆盖这项修改的一部分。'
+      ]],
+      ['loops', '内外两层循环怎样串起来？', [
+        '内循环围绕一项任务：改动、观察结果、再调整。外循环负责发现和分流工作。Tan 举例，一条缺陷反馈可以触发排查，先确认主分支上是否还能复现，再决定如何处理。',
+        '任务边界清楚后，后台智能体可以各自推进。访谈中，她提到桌面应用性能、用户反馈的缺陷，以及探索性重写等并行方向。为每项任务明确范围和交付结果，也便于事后审查。'
+      ]],
+      ['merge', '哪些 PR 会让智能体自己合并？', [
+        'Tan 说，在她的一些工作流里，PR 会先经过验证智能体检查，她之后再回看。验证智能体会运行应用、试用相关流程并寻找回归。发现问题可以触发新一轮修改，但增加验证智能体的数量也会增加 token 开销。',
+        '访谈后段还讨论了回退成本。易撤回的界面修复与可能导致数据丢失的迁移，需要不同的验证强度。数据迁移可能需要预演、恢复方案和合并前人工审批。'
+      ]],
+      ['skills', '怎样把反复纠正的问题变成技能？', [
+        '访谈末尾建议回看历史会话，找出你反复纠正的地方，再把背后的流程写成可复用技能，并写清楚在哪一步验证结果。',
+        '例如，“改分页逻辑后检查第一页和第二页的结果”比“检查仔细一点”更容易执行和核验。如果同样的问题反复出现，可以检查技能是否被加载，以及智能体是否具备执行检查所需的工具。'
+      ]]
+    ],
+    faq: [
+      ['Lauren Tan 所说的 pstack 是什么？', '它是她在访谈中介绍的一组技能与工作流，用来指导智能体完成可重复的工程任务，包括验证修改。'],
+      ['怎么判断夜间并行跑智能体是否有效？', '可以记录任务通过验收的比例、需要补修或回滚的次数，以及审核时间和模型开销。']
+    ]
+  })
+]
