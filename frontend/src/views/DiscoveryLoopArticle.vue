@@ -22,7 +22,7 @@ const text = (cn, en) => zh.value ? cn : en
     </header>
     <main>
       <div class="research-hero">
-        <p class="research-eyebrow">AI FOR SCIENCE · {{ article.video?.channel || 'Stanford HAI' }}</p>
+        <p class="research-eyebrow">{{ article.video?.topic || 'AI FOR SCIENCE' }} · {{ article.video?.channel || 'Stanford HAI' }}</p>
         <h1>{{ article.title }}</h1>
         <p class="research-deck">{{ article.description }}</p>
         <div v-if="article.video?.speaker" class="research-meta">
@@ -35,7 +35,7 @@ const text = (cn, en) => zh.value ? cn : en
       <div class="research-layout">
         <aside class="research-toc"><nav :aria-label="text('文章目录', 'Table of contents')"><p>{{ text('文章目录', 'In this article') }}</p><a v-for="section in article.sections" :key="section[0]" :href="`#${section[0]}`">{{ section[1] }}</a><a href="#faq">{{ text('常见问题', 'Frequently asked questions') }}</a></nav></aside>
         <article class="research-body" :lang="article.lang">
-          <p v-if="article.video?.speaker" class="research-note">{{ text('本文根据视频字幕整理。文中的工作流程和 PR 数量来自 Lauren Tan 在访谈中的描述。', 'This article is based on the video transcript. The workflow and pull request figures reflect Lauren Tan’s account in the interview.') }}</p>
+          <p v-if="article.video?.speaker" class="research-note">{{ article.note || text('本文根据视频字幕整理，按项目回顾访谈中的设计决策和原型演示。', 'This article draws on the video transcript and follows the design decisions and prototype demos discussed in the interview.') }}</p>
           <p v-else-if="!article.sources" class="research-note">{{ text('本文根据视频字幕进行主题整理与中文改写，并非逐字翻译。公司方向与进展按演讲时的表述呈现。', 'This article is a thematic adaptation of the video transcript, rather than a verbatim transcript. Company plans and progress reflect statements made during the talk.') }}</p>
           <p v-for="paragraph in article.intro" :key="paragraph">{{ paragraph }}</p>
           <section v-for="section in article.sections" :id="section[0]" :key="section[0]">

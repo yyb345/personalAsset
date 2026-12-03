@@ -97,7 +97,7 @@ class HomeControllerTest {
     void researchArticlesHaveReciprocalLanguageLinksAndRelatedReading() throws Exception {
         for (String slug : new String[]{"jeff-dean-tpu-inference-startup-school",
                 "yc-agent-harness-context-engineering", "mit-sara-beery-introduction-to-deep-learning",
-                "lauren-tan-pstack-ai-coding-agents"}) {
+                "lauren-tan-pstack-ai-coding-agents", "eve-bouffard-yc-ai-design-workflow"}) {
             String englishPath = "/articles/" + slug;
             String chinesePath = "/zh" + englishPath;
             for (String path : new String[]{englishPath, chinesePath}) {
@@ -108,7 +108,7 @@ class HomeControllerTest {
                 assertThat(document.select("link[hreflang=en]").attr("href")).isEqualTo("https://learn.example" + englishPath);
                 assertThat(document.select("link[hreflang=zh-Hans]").attr("href")).isEqualTo("https://learn.example" + chinesePath);
                 assertThat(document.select("article section")).hasSizeGreaterThanOrEqualTo(4);
-                assertThat(document.select("article nav.research-sources a")).hasSize(4);
+                assertThat(document.select("article nav.research-sources a")).hasSize(5);
             }
         }
         mvc.perform(get("/articles/unknown-article")).andExpect(status().isNotFound());

@@ -201,6 +201,7 @@ export default [
     chapters: { trust: [58, '00:58'], verify: [947, '15:47'], loops: [2154, '35:54'], merge: [3131, '52:11'], skills: [3600, '1:00:00'] }
   }, {
     title: 'Lauren Tan’s pstack Workflow for AI Coding Agents and Overnight PRs',
+    note: 'This article is based on the video transcript. The workflow and pull request figures reflect Lauren Tan’s account in the interview.',
     description: 'How Lauren Tan uses pstack skills, verification loops, and cloud agents to handle pull requests in parallel, and where she draws the line on automatic merging.',
     intro: [
       'In an AI Insider interview, Lauren Tan describes waking up to pull requests that her coding agents had already merged. The agents could run the application, test changes, and iterate on failures while she was away. That workflow came after she invested in ways for an agent to check its own work.',
@@ -234,6 +235,7 @@ export default [
     ]
   }, {
     title: 'Lauren Tan 的 pstack 工作流：AI 编程智能体如何并行提交 PR',
+    note: '本文根据视频字幕整理。文中的工作流程和 PR 数量来自 Lauren Tan 在访谈中的描述。',
     description: '结合 Lauren Tan 的访谈字幕，拆解 pstack 技能、验证循环、云端并行任务和自动合并 PR 的适用边界。',
     intro: [
       'Lauren Tan 在 AI Insider 的访谈中说，自己有时早上醒来，编程智能体已经合并了部分 PR。实际让她能离开电脑的，是智能体可以运行应用、验证修改，并根据失败结果继续迭代。',
@@ -264,6 +266,85 @@ export default [
     faq: [
       ['Lauren Tan 所说的 pstack 是什么？', '它是她在访谈中介绍的一组技能与工作流，用来指导智能体完成可重复的工程任务，包括验证修改。'],
       ['怎么判断夜间并行跑智能体是否有效？', '可以记录任务通过验收的比例、需要补修或回滚的次数，以及审核时间和模型开销。']
+    ]
+  }),
+  videoArticle('eve-bouffard-yc-ai-design-workflow', {
+    id: 'VbqaL_eHhKY', channel: 'Y Combinator', speaker: 'Eve Bouffard', duration: 31, topic: 'AI DESIGN',
+    title: 'YC’s Head of Design Shows You How To Design With AI',
+    chapters: { toolkit: [0, '00:00'], paxel: [253, '04:13'], audience: [433, '07:13'], brief: [874, '14:34'], variants: [1017, '16:57'], branding: [1592, '26:32'] }
+  }, {
+    title: 'How YC’s Eve Bouffard Designs with AI: Paxel, Soul.md, and Rapid Prototyping',
+    description: 'Explore Eve Bouffard’s AI design workflow at Y Combinator, from Paxel’s shader controls to SOTA Zine’s Soul.md and Startup School’s speaker cards.',
+    intro: [
+      'In YC’s Design Review, design lead Eve Bouffard walks Aaron Epstein through three projects built with coding agents: Paxel, SOTA Zine, and Startup School. Her examples show how design decisions become easier to explore when prototypes and the tools for comparing them are both quick to build.',
+      'Across the demos, Bouffard gives the agent project context, experiments with several outputs, and keeps the design choices that serve the project. The examples below follow the video and show where each step comes into play.'
+    ],
+    sections: [
+      ['toolkit', 'What tools does Eve Bouffard use to design with AI?', [
+        'Bouffard mentions Conductor and Paper Design as the tools she uses most in her workflow. The projects also rely on human references: for SOTA Zine, the team began with the physical publication and its illustrations, then used that work to inform the website.',
+        'Before asking for a prototype, write down what the experience should feel like and point to a reference that illustrates the intent. It can be a printed object, a motion study, or a sequence of interactions.'
+      ]],
+      ['paxel', 'Paxel: Build a control panel to fine-tune the design', [
+        'Paxel presents insights from coding sessions in the style of a personal year-in-review. Bouffard wanted the landing page to feel playful and consistent, so she built a small panel to adjust the parameters of its dithering effect while looking at the page.',
+        'A live adjustment panel makes it easier to compare subtle settings in context. For a background shader, that means testing grain and movement alongside the actual heading and controls, where legibility matters.'
+      ]],
+      ['audience', 'Why does Paxel have a human view and a machine view?', [
+        'Paxel also demonstrates a compact Markdown view of its landing-page content. A visitor can copy that text into an AI assistant and ask questions about the project. The page labels its command examples so readers understand they are examples.',
+        'The visual view communicates through motion, typography, and layout. The Markdown view needs the information in a readable order, with the setup and examples clearly identified.'
+      ]],
+      ['brief', 'What goes into the Soul.md file?', [
+        'For SOTA Zine, Bouffard describes keeping project context and the team’s manifesto in a Markdown file called Soul.md. She also discusses splitting the material across files when design direction and editorial content benefit from separate references.',
+        'A brief like this can record the project’s audience, visual references, and the reasons behind important choices. For example, if a website should feel like browsing a local print zine, document which qualities of the printed object matter so each prototype can be judged against them.'
+      ]],
+      ['variants', 'How did Bouffard compare 16 website concepts?', [
+        'Bouffard asked for 16 separate iterations and built a private gallery to browse them. A pinning feature kept favorites easy to find. That made it possible to look across the set and carry individual ideas forward, including the interactive map direction.',
+        'Use the same brief and review criteria across the set. For a publication site, you might compare how quickly someone finds a story, how well the layout works on a phone, and whether the visual treatment fits the publication. A prototype can contribute one strong interaction even if its overall layout falls short.'
+      ]],
+      ['branding', 'Startup School: Turn a recurring design into a template', [
+        'When the speaker lineup kept growing, Bouffard built a tool to generate speaker cards from a shared layout. She could experiment with where the text sat and fine-tune the animated shader used in the design.',
+        'A template moves repeated positioning and layout work into a reusable tool. A designer can then spend the review on variations that matter, such as a long speaker name, the crop of a portrait, or whether animation distracts from event details.'
+      ]]
+    ],
+    faq: [
+      ['Is Soul.md a required format for coding agents?', 'In the interview, Soul.md is the team’s name for a plain Markdown project brief. The useful part is capturing and sharing the project context before generating variants.'],
+      ['Where should I start with this AI design workflow?', 'Choose a small surface, such as a landing-page hero or event card. Give the agent references and review criteria, compare a few working versions, then build an adjustment tool if the same parameter needs repeated tuning.']
+    ]
+  }, {
+    title: 'YC 设计负责人 Eve Bouffard 如何用 AI 做设计？从 Soul.md 到快速原型',
+    description: '结合 YC Design Review 视频字幕，拆解 Eve Bouffard 的 AI 设计工作流，包括 Paxel 的着色器调参、SOTA Zine 的 Soul.md 和 Startup School 嘉宾卡片。',
+    intro: [
+      '在 YC 的 Design Review 中，设计负责人 Eve Bouffard 和 Aaron Epstein 拆解了三个用编程智能体参与制作的项目：Paxel、SOTA Zine 和 Startup School。她既用智能体快速做原型，也为自己做了比较方案和微调效果的小工具。',
+      '三个案例都围绕同一件事：把设计意图交代清楚，用可操作的版本探索不同方向，再由设计师判断哪些细节值得保留。'
+    ],
+    sections: [
+      ['toolkit', 'Eve Bouffard 用哪些工具做 AI 设计？', [
+        'Bouffard 在开场提到，她常用 Conductor 和 Paper Design。具体项目也从人工挑选的素材出发：SOTA Zine 先有实体刊物和插画，团队再用这些作品为网站确定视觉方向。',
+        '开始生成原型前，可以先写下希望用户获得什么感受，再给一个能体现它的参考。参考可以是印刷品、动态画面，或另一种产品里的交互过程。'
+      ]],
+      ['paxel', 'Paxel：做一个能实时微调设计的面板', [
+        'Paxel 把编程会话里的使用习惯做成类似年度回顾的体验。为了让落地页有趣又保持统一，Bouffard 给自己做了个小面板，可以一边预览页面，一边调节抖动纹理效果的参数。',
+        '这种面板适合比较细微差异。调背景着色器时，可以同时观察颗粒感、运动幅度和标题的可读性，看到每次调整放进真实页面后的效果。'
+      ]],
+      ['audience', 'Paxel 为什么要做面向人和机器的两个视图？', [
+        '除了视觉页面，Paxel 还展示了一个精简的 Markdown 版本。访问者可以把内容复制给 AI 助手，再询问项目相关问题。页面也标注了命令示例的用途，说明它们是供阅读的示例。',
+        '视觉页面可以用动效、字体和布局传达信息。面向智能体的文本视图更依赖清楚的内容顺序，并让读者能分清安装说明和代码示例。'
+      ]],
+      ['brief', 'Soul.md 里应该写什么？', [
+        '在 SOTA Zine 案例中，Bouffard 把项目背景和团队写的宣言放进一个叫 Soul.md 的 Markdown 文件。她也提到，如果设计规范和编辑内容各自需要维护，可以分成不同的文件。',
+        '这样的简报可以记录受众、视觉参考，以及关键决定的理由。例如，网站如果想保留翻阅本地纸质杂志的感觉，就可以写下具体要保留的特征，让后续原型有可对照的标准。'
+      ]],
+      ['variants', '16 个网站原型是怎么筛出来的？', [
+        'Bouffard 分别生成了 16 个版本，还做了一个私用的预览页，用置顶功能保留自己喜欢的方案。这样可以横向浏览，从不同版本里提取想继续做的点子，包括后来推进的互动地图方向。',
+        '比较多个原型时，可以沿用同一份简报和评审标准。以刊物网站为例，可以看读者能否快速找到故事、手机上是否好用，以及视觉效果是否符合刊物本身。某个版本即使整体布局不合适，也可能有值得留下的交互。'
+      ]],
+      ['branding', 'Startup School：如何把重复设计做成模板？', [
+        '随着嘉宾陆续确定，Bouffard 做了一个基于统一布局生成嘉宾卡片的工具。她仍可以调整文字位置，并继续微调卡片上的动态着色器。',
+        '模板承担了反复摆放和对齐的工作，设计师可以把时间留给需要判断的差异，例如姓名太长怎么排、头像如何裁切，以及动效会不会让人错过活动信息。'
+      ]]
+    ],
+    faq: [
+      ['Soul.md 是编程智能体要求的固定格式吗？', '在访谈里，Soul.md 是团队给普通 Markdown 项目简报取的名字。关键是生成方案之前，先把必要背景集中记录并提供给智能体。'],
+      ['想试这种 AI 设计流程，可以从哪里开始？', '先选一个小范围，例如首页首屏或活动卡片。给出参考和评审标准，比较几个可操作的版本；如果同一参数反复调整，再把它做成控件。']
     ]
   })
 ]

@@ -9,6 +9,7 @@ public final class ResearchArticleCatalog {
             DISCOVERY_LOOP, "discovery-loop",
             "jeff-dean-tpu-inference-startup-school", "jeff-dean-tpu-inference-startup-school",
             "yc-agent-harness-context-engineering", "yc-agent-harness-context-engineering",
+            "eve-bouffard-yc-ai-design-workflow", "eve-bouffard-yc-ai-design-workflow",
             "lauren-tan-pstack-ai-coding-agents", "lauren-tan-pstack-ai-coding-agents",
             "mit-sara-beery-introduction-to-deep-learning", "mit-sara-beery-introduction-to-deep-learning"
     );
