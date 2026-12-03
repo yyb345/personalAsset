@@ -3,10 +3,10 @@
     <header class="site-header">
       <nav class="shell nav-bar" :aria-label="tr('主导航')">
         <BrandLogo :aria-label="locale === 'zh-CN' ? 'X Learning 首页' : 'X Learning Home'" />
-        <div class="desktop-nav"><router-link data-seo-action="start_learning" data-learning-type="reading" to="/lingq-lab">{{ tr("英语学习") }}</router-link><a href="#directions">{{ tr("学习方向") }}</a><a href="#workspace">{{ tr("学习体验") }}</a><a href="#process">{{ tr("如何开始") }}</a></div>
+        <div class="desktop-nav"><router-link data-seo-action="start_learning" data-learning-type="reading" to="/lingq-lab">{{ tr("英语学习") }}</router-link><a href="#directions">{{ tr("学习方向") }}</a><a href="#workspace">{{ tr("学习体验") }}</a><a href="#process">{{ tr("如何开始") }}</a><a :href="chromeExtensionZip" download>{{ tr("下载 Chrome 插件") }}</a></div>
         <div class="nav-actions"><select class="locale-select" :value="locale" aria-label="Language / 语言" @change="switchLanguage($event.target.value)"><option value="en-US">English</option><option value="zh-CN">中文</option></select><router-link to="/login" class="sign-in">{{ tr("登录") }}</router-link><router-link data-seo-action="start_learning" data-learning-type="video" to="/dashboard/youtube" class="button small">{{ tr("AI 学习") }}<ArrowUpRight :size="15" /></router-link><button class="menu-toggle" :aria-expanded="menuOpen" aria-controls="mobile-nav" :aria-label="tr(menuOpen ? '关闭菜单' : '打开菜单')" @click="menuOpen = !menuOpen"><X v-if="menuOpen" :size="22"/><Menu v-else :size="22"/></button></div>
       </nav>
-      <nav v-if="menuOpen" id="mobile-nav" class="mobile-nav" :aria-label="tr('移动导航')"><a v-for="item in navigation" :key="item.id" :href="`#${item.id}`" @click="menuOpen = false">{{ item.label }}</a><router-link data-seo-action="start_learning" data-learning-type="reading" to="/lingq-lab" @click="menuOpen = false">{{ tr("英语学习") }}</router-link><router-link to="/login">{{ tr("登录账户") }}</router-link></nav>
+      <nav v-if="menuOpen" id="mobile-nav" class="mobile-nav" :aria-label="tr('移动导航')"><a v-for="item in navigation" :key="item.id" :href="`#${item.id}`" @click="menuOpen = false">{{ item.label }}</a><router-link data-seo-action="start_learning" data-learning-type="reading" to="/lingq-lab" @click="menuOpen = false">{{ tr("英语学习") }}</router-link><a :href="chromeExtensionZip" download @click="menuOpen = false">{{ tr("下载 Chrome 插件") }}</a><router-link to="/login">{{ tr("登录账户") }}</router-link></nav>
     </header>
 
     <main>
@@ -85,6 +85,7 @@ const localize = (items) => items.map(item => Object.fromEntries(Object.entries(
 import BrandLogo from '@/components/BrandLogo.vue'
 import { ArrowUpRight, Check, Languages, Cpu, Layers, Captions, Search, NotebookPen, Play, Menu, X } from 'lucide-vue-next'
 
+const chromeExtensionZip = '/extensions/xlearning-chrome-extension.zip'
 const menuOpen = ref(false)
 const previewTopics = computed(() => localize([
   { title: 'AI 基础与大模型', description: '建立概念框架，理解模型与技术表达', to: '/dashboard/youtube' },

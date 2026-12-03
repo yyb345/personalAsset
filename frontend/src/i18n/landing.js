@@ -8,6 +8,7 @@ export const landingEnglish = {
   "学习方向": "Learning Paths",
   "学习体验": "Learning Experience",
   "如何开始": "How It Works",
+  "下载 Chrome 插件": "Download Chrome Extension",
   "登录": "Sign In",
   "登录账户": "Sign In",
   "学 AI，": "Explore AI.",
