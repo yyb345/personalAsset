@@ -296,6 +296,7 @@ export default {
       }
     },
     handleSentenceClick(event, sentence) {
+      if (this.getTranscriptSelection()) return
       if (event.target.closest('.highlight')) this.handleTranscriptClick(event)
       else this.seekToSentence(sentence)
     },
@@ -432,6 +433,7 @@ export default {
     },
 
     seekToParagraph(paragraph) {
+      if (this.getTranscriptSelection()) return
       if (this.player && this.playerReady) {
         this.player.seekTo(paragraph.startTime, true)
         this.player.playVideo()
@@ -470,29 +472,47 @@ export default {
     },
 
     // Highlight methods
-    handleTextSelection(e) {
+    getTranscriptSelection() {
       const selection = window.getSelection()
-      const selectedText = selection.toString().trim()
-
-      if (!selectedText || selectedText.length < 2) {
-        return
-      }
-
-      // Check if selection is within transcript content
       const transcriptContent = this.$refs.transcriptContent
-      if (!transcriptContent || !transcriptContent.contains(selection.anchorNode)) {
-        return
+      if (selection?.rangeCount && transcriptContent?.contains(selection.anchorNode) && selection.toString().trim()) {
+        return selection
       }
+      return null
+    },
 
-      // Find which sentence contains the selection
-      const sentenceEl = selection.anchorNode.parentElement?.closest('.sentence')
+    handleTextSelection(event) {
+      if (!this.$refs.transcriptContent?.contains(event.target)) return
+      const selection = this.getTranscriptSelection()
+      if (!selection) return
+
+      const range = selection.getRangeAt(0)
+      const startElement = range.startContainer.nodeType === Node.ELEMENT_NODE
+        ? range.startContainer
+        : range.startContainer.parentElement
+      const sentenceEl = startElement?.closest('.sentence')
       if (!sentenceEl) return
 
       const sentenceId = this.findSentenceIdFromElement(sentenceEl)
-      if (!sentenceId) return
+      if (sentenceId == null) return
+      const sentence = this.videoData.sentences.find(item => item.id === sentenceId)
+      if (this.player && this.playerReady) {
+        const { PAUSED, PLAYING, BUFFERING } = window.YT.PlayerState
+        const state = this.player.getPlayerState()
+        if ([PAUSED, PLAYING, BUFFERING].includes(state)) {
+          if (state !== PAUSED) this.player.pauseVideo()
+          this.player.seekTo(sentence.startTime, true)
+        } else {
+          this.player.cueVideoById({ videoId: this.videoId, startSeconds: sentence.startTime })
+        }
+        this.currentTime = sentence.startTime
+        this.currentSentenceId = sentenceId
+      }
+
+      const selectedText = selection.toString().trim()
+      if (selectedText.length < 2) return
 
       // Get position for toolbar (use fixed positioning)
-      const range = selection.getRangeAt(0)
       const rect = range.getBoundingClientRect()
 
       this.toolbarPosition = {
@@ -509,7 +529,8 @@ export default {
     },
 
     handleDocumentClick(e) {
-      if (!e.target.closest('.highlight-toolbar')) {
+      if (!e.target.closest('.highlight-toolbar') &&
+          !(this.$refs.transcriptContent?.contains(e.target) && this.getTranscriptSelection())) {
         this.showHighlightToolbar = false
         this.pendingSelection = null
       }
