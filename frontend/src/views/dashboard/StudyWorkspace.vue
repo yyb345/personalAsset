@@ -10,9 +10,9 @@
       <div class="sw-notes-sidebar">
         <div class="sw-notes-header">
           <h3>Saved Notes</h3>
-          <button class="sw-btn-new" @click="createNewNote">+ New</button>
+          <button class="sw-btn-new" :disabled="notesAuthenticated === null" @click="createNewNote">+ New</button>
         </div>
-        <div v-if="savedNotes.length === 0" class="sw-empty">No notes yet</div>
+        <div v-if="notesAuthenticated && savedNotes.length === 0" class="sw-empty">No notes yet</div>
         <div
           v-for="note in savedNotes"
           :key="note.id"
@@ -32,7 +32,7 @@
     </div>
 
     <!-- Right Panel -->
-    <div class="sw-right">
+    <div v-if="notesAuthenticated" class="sw-right">
       <!-- Title -->
       <input
         v-model="noteTitle"
@@ -127,10 +127,27 @@
         <editor-content :editor="editor" class="sw-editor" />
       </div>
     </div>
+    <div v-else class="sw-right">
+      <div v-if="notesAuthenticated === false" class="sw-notes-locked">
+        <button class="sw-btn-save" @click="showNotesLogin">{{ $t('auth.notesSignInTitle') }}</button>
+      </div>
+    </div>
+
+    <dialog ref="notesLoginDialog" class="sw-login-dialog" aria-labelledby="notes-login-title">
+      <h2 id="notes-login-title">{{ $t('auth.notesSignInTitle') }}</h2>
+      <p>{{ $t('auth.notesSignInDescription') }}</p>
+      <div class="sw-login-actions">
+        <form method="dialog">
+          <button class="sw-btn-new">{{ $t('common.cancel') }}</button>
+        </form>
+        <a class="sw-btn-save" :href="googleLoginUrl()">{{ $t('auth.signInWithGoogle') }}</a>
+      </div>
+    </dialog>
   </div>
 </template>
 
 <script>
+import { checkAuth, googleLoginUrl } from '@/utils/auth'
 import { trackPlayer, consumeLearningDetails } from '@/utils/learningAnalytics'
 import { markRaw } from 'vue'
 import { loadYouTubePlayer } from '@/utils/youtubePlayer'
@@ -154,6 +171,7 @@ export default {
   data() {
     return {
       editor: null,
+      notesAuthenticated: null,
       ytPlayer: null,
       ytReady: false,
       noteTitle: '',
@@ -173,8 +191,7 @@ export default {
   },
   mounted() {
     this.loadYoutubeAPI()
-    this.loadNotes()
-    this.initEditor()
+    this.prepareNotes()
     document.addEventListener('click', this.closeExport)
   },
   beforeUnmount() {
@@ -190,6 +207,34 @@ export default {
     document.removeEventListener('click', this.closeExport)
   },
   methods: {
+    googleLoginUrl,
+
+    async prepareNotes() {
+      const authenticated = await checkAuth()
+      if (this.analyticsDisposed) return
+      this.notesAuthenticated = authenticated
+      if (!authenticated) {
+        this.showNotesLogin()
+        return
+      }
+      this.initEditor()
+      this.loadNotes()
+    },
+
+    showNotesLogin() {
+      const dialog = this.$refs.notesLoginDialog
+      if (dialog && !dialog.open) dialog.showModal()
+    },
+
+    handleNotesAuthError(error) {
+      if (error.response?.status !== 401 || this.analyticsDisposed) return false
+      this.notesAuthenticated = false
+      this.savedNotes = []
+      this.editor?.setEditable(false)
+      this.showNotesLogin()
+      return true
+    },
+
     initEditor() {
       this.editor = markRaw(new Editor({
         extensions: [
@@ -260,16 +305,16 @@ export default {
 
     // Notes CRUD
     async loadNotes() {
-      if (!this.videoId) return
+      if (!this.videoId || !this.notesAuthenticated) return
       try {
-        const res = await axios.get(`/api/study-notes/video/${this.videoId}`)
-        if (this.analyticsDisposed) return
+        const res = await axios.get(`/api/study-notes/video/${this.videoId}`, { skipLoginRedirect: true })
+        if (this.analyticsDisposed || !this.notesAuthenticated) return
         this.savedNotes = res.data.notes || []
         if (this.savedNotes.length > 0 && !this.currentNoteId) {
           this.loadNote(this.savedNotes[0])
         }
       } catch (e) {
-        console.error('Failed to load notes:', e)
+        if (!this.handleNotesAuthError(e)) console.error('Failed to load notes:', e)
       }
     },
 
@@ -278,24 +323,30 @@ export default {
       this.noteTitle = note.title || ''
       if (note.contentJson) {
         try {
-          this.editor.commands.setContent(JSON.parse(note.contentJson))
+          this.editor.commands.setContent(JSON.parse(note.contentJson), { emitUpdate: false })
         } catch {
-          this.editor.commands.setContent('')
+          this.editor.commands.clearContent(false)
         }
       } else {
-        this.editor.commands.setContent('')
+        this.editor.commands.clearContent(false)
       }
       this.saveStatus = ''
     },
 
     createNewNote() {
+      if (!this.notesAuthenticated) {
+        this.showNotesLogin()
+        return
+      }
+      if (this.saveTimer) clearTimeout(this.saveTimer)
       this.currentNoteId = null
       this.noteTitle = ''
-      this.editor.commands.clearContent()
+      this.editor.commands.clearContent(false)
       this.saveStatus = ''
     },
 
     scheduleSave() {
+      if (!this.notesAuthenticated) return
       if (this.saveTimer) clearTimeout(this.saveTimer)
       this.saveStatus = 'Unsaved'
       this.saveTimer = setTimeout(() => {
@@ -305,7 +356,7 @@ export default {
 
     async saveNote() {
       if (this.saveTimer) clearTimeout(this.saveTimer)
-      if (!this.editor) return
+      if (!this.editor || !this.notesAuthenticated) return
 
       const contentJson = JSON.stringify(this.editor.getJSON())
       const contentHtml = this.editor.getHTML()
@@ -315,17 +366,18 @@ export default {
         if (this.currentNoteId) {
           await axios.put(`/api/study-notes/${this.currentNoteId}`, {
             title, contentJson, contentHtml
-          })
+          }, { skipLoginRedirect: true })
         } else {
           const res = await axios.post('/api/study-notes', {
             videoId: this.videoId, title, contentJson, contentHtml
-          })
+          }, { skipLoginRedirect: true })
           this.currentNoteId = res.data.note.id
         }
         this.saveStatus = 'Saved'
         setTimeout(() => { if (this.saveStatus === 'Saved') this.saveStatus = '' }, 2000)
         this.loadNotes()
       } catch (e) {
+        if (this.handleNotesAuthError(e)) return
         console.error('Save failed:', e)
         this.saveStatus = 'Save failed'
       }
@@ -334,13 +386,13 @@ export default {
     async deleteNote(id) {
       if (!confirm('Delete this note?')) return
       try {
-        await axios.delete(`/api/study-notes/${id}`)
+        await axios.delete(`/api/study-notes/${id}`, { skipLoginRedirect: true })
         if (this.currentNoteId === id) {
           this.createNewNote()
         }
         this.loadNotes()
       } catch (e) {
-        console.error('Delete failed:', e)
+        if (!this.handleNotesAuthError(e)) console.error('Delete failed:', e)
       }
     },
 
@@ -432,4 +484,43 @@ export default {
 
 <style>
 @import '../../assets/styles/study-workspace.css';
+</style>
+
+<style scoped>
+.sw-notes-locked {
+  display: grid;
+  place-items: center;
+  min-height: 10rem;
+}
+
+.sw-login-dialog {
+  width: min(26rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 1px solid #d8dce2;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #1f2937;
+}
+
+.sw-login-dialog::backdrop {
+  background: rgb(15 23 42 / 55%);
+}
+
+.sw-login-dialog h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.sw-login-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.sw-login-actions a {
+  text-decoration: none;
+}
 </style>

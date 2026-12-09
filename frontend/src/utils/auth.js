@@ -1,6 +1,11 @@
 import axios from './axios'
 import { track } from './learningAnalytics'
 
+export function googleLoginUrl() {
+  const baseUrl = import.meta.env.DEV ? 'http://localhost:8081' : ''
+  return `${baseUrl}/oauth2/authorization/google`
+}
+
 export async function checkAuth() {
   try {
     const response = await axios.get('/api/auth/check')

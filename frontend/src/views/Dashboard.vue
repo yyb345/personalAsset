@@ -23,7 +23,7 @@
           </div>
           <div class="profile-info">
             <h2 class="profile-name">{{ userName || $t('common.guestUser') }}</h2>
-            <div class="profile-id">ID: {{ userId || 'guest_' + Date.now() }}</div>
+            <div v-if="userId" class="profile-id">ID: {{ userId }}</div>
           </div>
         </div>
 
@@ -119,19 +119,6 @@ const isResizing = ref(false)
 const sidebarWidth = ref(260) // 默认宽度
 const mainContent = ref(null)
 
-// Base62 编码函数
-const toBase62 = (num) => {
-  const chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
-  if (num === 0) return '0'
-  
-  let result = ''
-  while (num > 0) {
-    result = chars[num % 62] + result
-    num = Math.floor(num / 62)
-  }
-  return result
-}
-
 onMounted(async () => {
   // 从 localStorage 加载保存的宽度
   const savedWidth = localStorage.getItem('sidebarWidth')
@@ -155,7 +142,7 @@ onMounted(async () => {
       isAuthenticated.value = false
       window.xLearningAnalytics?.setAuthenticated(false)
       userName.value = 'Guest User'
-      userId.value = 'guest_' + toBase62(Date.now())
+      userId.value = response.data.userId || ''
       userBio.value = ''
     }
   } catch (error) {
@@ -163,7 +150,7 @@ onMounted(async () => {
     isAuthenticated.value = false
     window.xLearningAnalytics?.setAuthenticated(null)
     userName.value = 'Guest User'
-    userId.value = 'guest_' + toBase62(Date.now())
+    userId.value = ''
     userBio.value = ''
   }
   

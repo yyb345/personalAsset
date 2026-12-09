@@ -2,12 +2,14 @@ package com.example.finance.followread;
 
 import com.example.finance.User;
 import com.example.finance.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -16,138 +18,79 @@ import java.util.Optional;
 @RequestMapping("/api/study-notes")
 @CrossOrigin(origins = "*")
 public class StudyNoteController {
+    private final StudyNoteService studyNoteService;
+    private final UserRepository userRepository;
 
-    @Autowired
-    private StudyNoteService studyNoteService;
-
-    @Autowired
-    private UserRepository userRepository;
+    public StudyNoteController(StudyNoteService studyNoteService, UserRepository userRepository) {
+        this.studyNoteService = studyNoteService;
+        this.userRepository = userRepository;
+    }
 
     @PostMapping
     public ResponseEntity<?> createNote(@RequestBody Map<String, String> request, Authentication authentication) {
-        try {
-            String videoId = request.get("videoId");
-            String title = request.get("title");
-            String contentJson = request.get("contentJson");
-            String contentHtml = request.get("contentHtml");
-
-            if (videoId == null || videoId.trim().isEmpty()) {
-                Map<String, String> error = new HashMap<>();
-                error.put("error", "videoId is required");
-                return ResponseEntity.badRequest().body(error);
-            }
-
-            Long userId = getUserId(authentication);
-            StudyNote note = studyNoteService.create(videoId, userId, title, contentJson, contentHtml);
-
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", true);
-            response.put("note", note);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Failed to create note: " + e.getMessage());
-            return ResponseEntity.status(500).body(error);
+        Long userId = requireUserId(authentication);
+        String videoId = request.get("videoId");
+        if (videoId == null || videoId.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "videoId is required"));
         }
+
+        StudyNote note = studyNoteService.create(videoId, userId, request.get("title"),
+            request.get("contentJson"), request.get("contentHtml"));
+        return ResponseEntity.ok(Map.of("success", true, "note", note));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateNote(@PathVariable Long id, @RequestBody Map<String, String> request) {
-        try {
-            String title = request.get("title");
-            String contentJson = request.get("contentJson");
-            String contentHtml = request.get("contentHtml");
-
-            StudyNote note = studyNoteService.update(id, title, contentJson, contentHtml);
-
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", true);
-            response.put("note", note);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Failed to update note: " + e.getMessage());
-            return ResponseEntity.status(500).body(error);
-        }
+    public Map<String, Object> updateNote(@PathVariable Long id, @RequestBody Map<String, String> request,
+                                          Authentication authentication) {
+        StudyNote note = studyNoteService.update(id, requireUserId(authentication), request.get("title"),
+            request.get("contentJson"), request.get("contentHtml"));
+        return Map.of("success", true, "note", note);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getNote(@PathVariable Long id) {
-        try {
-            Optional<StudyNote> noteOpt = studyNoteService.getById(id);
-            if (!noteOpt.isPresent()) {
-                Map<String, String> error = new HashMap<>();
-                error.put("error", "Note not found");
-                return ResponseEntity.notFound().build();
-            }
-
-            Map<String, Object> response = new HashMap<>();
-            response.put("note", noteOpt.get());
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(500).body(error);
-        }
+    public Map<String, StudyNote> getNote(@PathVariable Long id, Authentication authentication) {
+        return Map.of("note", studyNoteService.getById(id, requireUserId(authentication)));
     }
 
     @GetMapping("/video/{videoId}")
-    public ResponseEntity<?> getNotesByVideo(@PathVariable String videoId, Authentication authentication) {
-        try {
-            Long userId = getUserId(authentication);
-            List<StudyNote> notes = studyNoteService.getByVideoAndUser(videoId, userId);
-
-            Map<String, Object> response = new HashMap<>();
-            response.put("notes", notes);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(500).body(error);
-        }
+    public Map<String, List<StudyNote>> getNotesByVideo(@PathVariable String videoId, Authentication authentication) {
+        return Map.of("notes", getUserId(authentication)
+            .map(userId -> studyNoteService.getByVideoAndUser(videoId, userId))
+            .orElseGet(List::of));
     }
 
     @GetMapping("/my")
-    public ResponseEntity<?> getMyNotes(Authentication authentication) {
-        try {
-            Long userId = getUserId(authentication);
-            List<StudyNote> notes = studyNoteService.getByUser(userId);
-
-            Map<String, Object> response = new HashMap<>();
-            response.put("notes", notes);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            return ResponseEntity.status(500).body(error);
-        }
+    public Map<String, List<StudyNote>> getMyNotes(Authentication authentication) {
+        return Map.of("notes", getUserId(authentication)
+            .map(studyNoteService::getByUser)
+            .orElseGet(List::of));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteNote(@PathVariable Long id) {
-        try {
-            studyNoteService.delete(id);
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", true);
-            response.put("message", "Note deleted successfully");
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Failed to delete note: " + e.getMessage());
-            return ResponseEntity.status(500).body(error);
-        }
+    public Map<String, Object> deleteNote(@PathVariable Long id, Authentication authentication) {
+        studyNoteService.delete(id, requireUserId(authentication));
+        return Map.of("success", true, "message", "Note deleted successfully");
     }
 
-    private Long getUserId(Authentication authentication) {
-        Long userId = 0L;
-        if (authentication != null && authentication.isAuthenticated()
-                && !"anonymousUser".equals(authentication.getPrincipal())) {
-            String username = authentication.getName();
-            Optional<User> userOpt = userRepository.findByUsername(username);
-            if (userOpt.isPresent()) {
-                userId = userOpt.get().getId();
+    private Long requireUserId(Authentication authentication) {
+        return getUserId(authentication)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in to use notes"));
+    }
+
+    private Optional<Long> getUserId(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()
+            || authentication instanceof AnonymousAuthenticationToken) {
+            return Optional.empty();
+        }
+        if (authentication.getPrincipal() instanceof OAuth2User oauthUser) {
+            String email = oauthUser.getAttribute("email");
+            if (email != null) {
+                Optional<Long> userId = userRepository.findByEmail(email).map(User::getId);
+                if (userId.isPresent()) {
+                    return userId;
+                }
             }
         }
-        return userId;
+        return userRepository.findByUsername(authentication.getName()).map(User::getId);
     }
 }

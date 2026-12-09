@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 import java.time.LocalDateTime;
@@ -144,7 +145,7 @@ public class UserController {
     }
 
     @GetMapping("/check")
-    public ResponseEntity<?> checkAuth(HttpSession session) {
+    public ResponseEntity<?> checkAuth(HttpServletRequest request, HttpSession session) {
         Map<String, Object> response = new HashMap<>();
 
         // 优先检查 Spring Security 认证状态
@@ -187,6 +188,10 @@ public class UserController {
         }
 
         response.put("authenticated", false);
+        Object guestUserId = request.getAttribute(GuestVisitorFilter.GUEST_USER_ID);
+        if (guestUserId != null) {
+            response.put("userId", guestUserId);
+        }
         return ResponseEntity.ok(response);
     }
 

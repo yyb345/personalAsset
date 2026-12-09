@@ -24,7 +24,7 @@ instance.interceptors.response.use(
     return response
   },
   error => {
-    if (error.response && error.response.status === 401) {
+    if (error.response && error.response.status === 401 && !error.config?.skipLoginRedirect) {
       // 未授权，跳转到登录页
       window.location.href = '/login'
     }

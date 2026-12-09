@@ -1,15 +1,18 @@
 package com.example.finance.followread;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class StudyNoteService {
 
-    @Autowired
-    private StudyNoteRepository noteRepository;
+    private final StudyNoteRepository noteRepository;
+
+    public StudyNoteService(StudyNoteRepository noteRepository) {
+        this.noteRepository = noteRepository;
+    }
 
     public StudyNote create(String videoId, Long userId, String title, String contentJson, String contentHtml) {
         StudyNote note = new StudyNote();
@@ -21,20 +24,17 @@ public class StudyNoteService {
         return noteRepository.save(note);
     }
 
-    public StudyNote update(Long id, String title, String contentJson, String contentHtml) {
-        Optional<StudyNote> opt = noteRepository.findById(id);
-        if (!opt.isPresent()) {
-            throw new RuntimeException("Note not found");
-        }
-        StudyNote note = opt.get();
+    public StudyNote update(Long id, Long userId, String title, String contentJson, String contentHtml) {
+        StudyNote note = getById(id, userId);
         if (title != null) note.setTitle(title);
         if (contentJson != null) note.setContentJson(contentJson);
         if (contentHtml != null) note.setContentHtml(contentHtml);
         return noteRepository.save(note);
     }
 
-    public Optional<StudyNote> getById(Long id) {
-        return noteRepository.findById(id);
+    public StudyNote getById(Long id, Long userId) {
+        return noteRepository.findByIdAndUserId(id, userId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Note not found"));
     }
 
     public List<StudyNote> getByVideoAndUser(String videoId, Long userId) {
@@ -45,7 +45,7 @@ public class StudyNoteService {
         return noteRepository.findByUserIdOrderByUpdatedAtDesc(userId);
     }
 
-    public void delete(Long id) {
-        noteRepository.deleteById(id);
+    public void delete(Long id, Long userId) {
+        noteRepository.delete(getById(id, userId));
     }
 }

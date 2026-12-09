@@ -134,6 +134,8 @@ export default {
     signingIn: '登录中...',
     signUp: '注册',
     orContinueWith: '或使用以下方式登录',
+    notesSignInTitle: '登录后写笔记',
+    notesSignInDescription: '登录后可以创建、编辑和保存学习笔记。',
     signInWithGoogle: '使用 Google 登录',
     noAccount: '还没有账号？',
     backToHome: '← 返回首页',

@@ -134,6 +134,8 @@ export default {
     signingIn: 'Signing in...',
     signUp: 'Sign Up',
     orContinueWith: 'or continue with',
+    notesSignInTitle: 'Sign in to take notes',
+    notesSignInDescription: 'Sign in to create, edit, and save your study notes.',
     signInWithGoogle: 'Sign in with Google',
     noAccount: "Don't have an account?",
     backToHome: '← Back to Home',
