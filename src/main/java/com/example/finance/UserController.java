@@ -8,6 +8,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpSession;
@@ -17,6 +18,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -128,6 +130,17 @@ public class UserController {
         response.put("fullName", user.getFullName());
 
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/google-analytics-event")
+    public ResponseEntity<?> consumeGoogleAnalyticsEvent(Authentication authentication, HttpSession session) {
+        if (authentication instanceof OAuth2AuthenticationToken token
+            && "google".equals(token.getAuthorizedClientRegistrationId())
+            && session.getAttribute(SecurityConfig.GOOGLE_AUTH_EVENT) instanceof AtomicReference<?> pending
+            && pending.getAndSet(null) instanceof String event) {
+            return ResponseEntity.ok(Map.of("event", event));
+        }
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/check")

@@ -104,8 +104,11 @@
       }
       if (name === 'learning_engaged') params.learning_seconds = 60;
       send(name, params);
-    } else if (name === 'sign_up') {
-      send(name, { method: 'email' });
+    } else if (name === 'login' || name === 'sign_up') {
+      var method = input.method || (name === 'sign_up' ? 'email' : null);
+      if (['email', 'google'].indexOf(method) === -1) return;
+      if (name === 'login' || method === 'google') authState = 'logged_in';
+      send(name, { method: method });
     } else if (name === 'upgrade_clicked') {
       send(name, { entry_point: 'dashboard_header' });
     } else if (name === 'begin_checkout' || name === 'purchase') {

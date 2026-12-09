@@ -117,3 +117,19 @@ test('purchase is deduplicated across calls and reloads; Stripe sessions cannot 
   attach(reloaded).event('purchase', order)
   assert.equal(reloaded.events('purchase').length, 0)
 })
+
+test('successful auth events keep the method and exclude personal information', () => {
+  const b = browser('/register')
+  const analytics = b.window.xLearningAnalytics
+  analytics.event('sign_up')
+  analytics.event('sign_up', { method: 'google', email: 'private@example.com' })
+  analytics.event('login', { method: 'google' })
+  analytics.event('login', { method: 'email' })
+  analytics.event('login', { method: 'private@example.com' })
+
+  assert.deepEqual(Array.from(b.events('sign_up'), event => event.method), ['email', 'google'])
+  assert.deepEqual(Array.from(b.events('login'), event => event.method), ['google', 'email'])
+  assert.equal(b.events('sign_up')[1].auth_state, 'logged_in')
+  assert.equal(b.events('login')[0].auth_state, 'logged_in')
+  assert(!JSON.stringify(b.window.dataLayer).includes('private@example.com'))
+})

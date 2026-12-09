@@ -3,6 +3,7 @@ package com.example.finance;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
@@ -10,6 +11,7 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -65,6 +67,8 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         // 查找或创建用户
         User user = findOrCreateUser(provider, providerId, email, name, avatarUrl);
 
+        boolean newAccount = user.getId() == null;
+
         // 更新最后登录时间
         user.setLastLoginAt(LocalDateTime.now());
         userRepository.save(user);
@@ -72,7 +76,24 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         log.info("OAuth2 用户登录成功: userId={}, username={}, provider={}",
             user.getId(), user.getUsername(), provider);
 
-        return oauth2User;
+        return new AccountOAuth2User(oauth2User, newAccount);
+    }
+
+    static record AccountOAuth2User(OAuth2User delegate, boolean newAccount) implements OAuth2User {
+        @Override
+        public Map<String, Object> getAttributes() {
+            return delegate.getAttributes();
+        }
+
+        @Override
+        public Collection<? extends GrantedAuthority> getAuthorities() {
+            return delegate.getAuthorities();
+        }
+
+        @Override
+        public String getName() {
+            return delegate.getName();
+        }
     }
 
     /**
@@ -100,7 +121,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                     user.setProvider(provider);
                     user.setProviderId(providerId);
                     if (avatarUrl != null) user.setAvatarUrl(avatarUrl);
-                    return userRepository.save(user);
+                    return user;
                 }
                 return user;
             }
@@ -129,7 +150,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         newUser.setPassword(UUID.randomUUID().toString());
         newUser.setEnabled(true);
 
-        return userRepository.save(newUser);
+        return newUser;
     }
 
     /**

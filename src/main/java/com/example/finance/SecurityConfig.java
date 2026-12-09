@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -13,10 +14,13 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    static final String GOOGLE_AUTH_EVENT = SecurityConfig.class.getName() + ".googleAuthEvent";
 
     @Autowired
     private CustomOAuth2UserService customOAuth2UserService;
@@ -91,6 +95,12 @@ public class SecurityConfig {
                     .userService(customOAuth2UserService)
                 )
                 .successHandler((request, response, authentication) -> {
+                    if (authentication instanceof OAuth2AuthenticationToken token
+                        && "google".equals(token.getAuthorizedClientRegistrationId())
+                        && token.getPrincipal() instanceof CustomOAuth2UserService.AccountOAuth2User account) {
+                        request.getSession().setAttribute(GOOGLE_AUTH_EVENT,
+                            new AtomicReference<>(account.newAccount() ? "sign_up" : "login"));
+                    }
                     // OAuth2 登录成功后重定向到前端
                     response.sendRedirect("/dashboard/youtube");
                 })

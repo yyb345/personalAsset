@@ -100,7 +100,7 @@ import BrandLogo from '@/components/BrandLogo.vue'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { logout } from '@/utils/auth'
+import { logout, trackGoogleAuth } from '@/utils/auth'
 import { setLocale, getLocale } from '@/i18n'
 import axios from '@/utils/axios'
 
@@ -139,6 +139,8 @@ onMounted(async () => {
     sidebarWidth.value = parseInt(savedWidth)
     updateSidebarWidth()
   }
+
+  void trackGoogleAuth()
 
   try {
     const response = await axios.get('/api/auth/check')
