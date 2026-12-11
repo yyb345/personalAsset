@@ -70,7 +70,7 @@ class LogoutTest {
     @Test
     void remembersGuestAndKeepsTheirOriginalIpAndCreationTime() throws Exception {
         Instant beforeVisit = Instant.now();
-        String setCookie = mvc.perform(get("/api/auth/check").secure(true).with(request -> {
+        String setCookie = mvc.perform(get("/api/auth/check").header("X-XLearning-Visitor", "1").secure(true).with(request -> {
                 request.setRemoteAddr("203.0.113.7");
                 return request;
             }))
@@ -90,7 +90,7 @@ class LogoutTest {
         assertTrue(setCookie.contains("Secure"));
 
         when(guestVisitorRepository.existsById(userId)).thenReturn(true);
-        mvc.perform(get("/api/auth/check").cookie(new Cookie("xlearning_guest", userId)).with(request -> {
+        mvc.perform(get("/api/auth/check").header("X-XLearning-Visitor", "1").cookie(new Cookie("xlearning_guest", userId)).with(request -> {
                 request.setRemoteAddr("203.0.113.8");
                 return request;
             }))
@@ -110,9 +110,22 @@ class LogoutTest {
             new SecurityContextImpl(new UsernamePasswordAuthenticationToken(
                 "test-user", null, Collections.emptyList())));
 
-        mvc.perform(get("/api/auth/check").session(session))
+        mvc.perform(get("/api/auth/check").header("X-XLearning-Visitor", "1").session(session))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.authenticated").value(true))
+            .andExpect(header().doesNotExist("Set-Cookie"));
+        verifyNoInteractions(guestVisitorRepository);
+    }
+    @Test
+    void directScansDoNotCreateGuestRecords() throws Exception {
+        mvc.perform(get("/").accept("text/html"))
+            .andExpect(header().doesNotExist("Set-Cookie"));
+        mvc.perform(get("/sslvpn/login.html").accept("text/html"))
+            .andExpect(status().isNotFound())
+            .andExpect(header().doesNotExist("Set-Cookie"));
+        mvc.perform(get("/api/auth/check").accept("application/json"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.userId").doesNotExist())
             .andExpect(header().doesNotExist("Set-Cookie"));
         verifyNoInteractions(guestVisitorRepository);
     }

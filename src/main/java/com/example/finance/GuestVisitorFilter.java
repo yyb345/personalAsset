@@ -38,15 +38,10 @@ final class GuestVisitorFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        if (!"GET".equals(request.getMethod())) {
-            return true;
-        }
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        if ("/api/auth/check".equals(path)) {
-            return false;
-        }
-        String accept = request.getHeader(HttpHeaders.ACCEPT);
-        return path.startsWith("/api/") || accept == null || !accept.contains("text/html");
+        return !"GET".equals(request.getMethod())
+            || !"/api/auth/check".equals(path)
+            || !"1".equals(request.getHeader("X-XLearning-Visitor"));
     }
 
     @Override

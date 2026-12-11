@@ -65,10 +65,12 @@ class GuideControllerTest {
     @Test
     void hubLinksEveryGuideAndMissingGuideReturns404() throws Exception {
         var html = mvc.perform(get("/guides")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(html).contains("/js/guest-visitor.js");
         for (var guide : catalog.all()) assertThat(html).contains("href=\"/guides/" + guide.slug() + "\"");
         var missing = mvc.perform(get("/guides/missing-guide")).andExpect(status().isNotFound())
             .andReturn().getResponse().getContentAsString();
-        assertThat(missing).contains("name=\"robots\" content=\"noindex, follow\"");
+        assertThat(missing).contains("name=\"robots\" content=\"noindex, follow\"")
+            .doesNotContain("/js/guest-visitor.js");
     }
 
     @Test

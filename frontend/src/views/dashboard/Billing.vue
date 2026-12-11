@@ -46,6 +46,7 @@ import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { ArrowLeft, LockKeyhole, ArrowUpRight, Check, RefreshCw, CreditCard } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import axios from '@/utils/axios'
+import { getAuthStatus } from '@/utils/auth'
 import { track, confirmedPurchase } from '@/utils/learningAnalytics'
 import { useI18n } from 'vue-i18n'
 import { setLocale } from '@/i18n'
@@ -66,7 +67,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const [config, auth] = await Promise.all([axios.get('/api/billing/config'), axios.get('/api/auth/check')])
+    const [config, auth] = await Promise.all([axios.get('/api/billing/config'), getAuthStatus()])
     enabled.value = config.data.enabled
     authenticated.value = auth.data.authenticated
     window.xLearningAnalytics?.setAuthenticated(authenticated.value)

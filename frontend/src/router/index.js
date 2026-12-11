@@ -97,8 +97,12 @@ router.beforeEach(async (to, from, next) => {
 })
 
 // One sanitized page_view per successful navigation; the initial document is deduplicated.
-router.afterEach((to, _from, failure) => {
+router.afterEach((to, from, failure) => {
   if (!failure) {
+    if (!from.matched.length && to.matched.length
+      && !to.matched.some(record => ['/dashboard', '/dashboard/billing', '/login', '/register'].includes(record.path))) {
+      void checkAuth()
+    }
     const article = articleForPath(to.path)
     if (article) {
       setLocale(article.lang === 'zh-CN' ? 'zh-CN' : 'en-US')

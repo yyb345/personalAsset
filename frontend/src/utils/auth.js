@@ -6,9 +6,20 @@ export function googleLoginUrl() {
   return `${baseUrl}/oauth2/authorization/google`
 }
 
+let authCheckInFlight
+
+export function getAuthStatus() {
+  if (!authCheckInFlight) {
+    authCheckInFlight = axios.get('/api/auth/check', {
+      headers: { 'X-XLearning-Visitor': '1' }
+    }).finally(() => { authCheckInFlight = undefined })
+  }
+  return authCheckInFlight
+}
+
 export async function checkAuth() {
   try {
-    const response = await axios.get('/api/auth/check')
+    const response = await getAuthStatus()
     window.xLearningAnalytics?.setAuthenticated(response.data.authenticated)
     return response.data.authenticated
   } catch (error) {

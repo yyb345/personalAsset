@@ -100,9 +100,8 @@ import BrandLogo from '@/components/BrandLogo.vue'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { logout, trackGoogleAuth } from '@/utils/auth'
+import { getAuthStatus, logout, trackGoogleAuth } from '@/utils/auth'
 import { setLocale, getLocale } from '@/i18n'
-import axios from '@/utils/axios'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -130,7 +129,7 @@ onMounted(async () => {
   void trackGoogleAuth()
 
   try {
-    const response = await axios.get('/api/auth/check')
+    const response = await getAuthStatus()
     if (response.data.authenticated) {
       isAuthenticated.value = true
       window.xLearningAnalytics?.setAuthenticated(true)
