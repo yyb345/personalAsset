@@ -98,7 +98,8 @@ class HomeControllerTest {
         for (String slug : new String[]{"jeff-dean-tpu-inference-startup-school",
                 "yc-agent-harness-context-engineering", "mit-sara-beery-introduction-to-deep-learning",
                 "lauren-tan-pstack-ai-coding-agents", "eve-bouffard-yc-ai-design-workflow",
-                "stanford-cs336-linear-attention-mamba-moe"}) {
+                "stanford-cs336-linear-attention-mamba-moe",
+                "lilian-weng-recursive-self-improvement-ai-research"}) {
             String englishPath = "/articles/" + slug;
             String chinesePath = "/zh" + englishPath;
             for (String path : new String[]{englishPath, chinesePath}) {
@@ -109,7 +110,7 @@ class HomeControllerTest {
                 assertThat(document.select("link[hreflang=en]").attr("href")).isEqualTo("https://learn.example" + englishPath);
                 assertThat(document.select("link[hreflang=zh-Hans]").attr("href")).isEqualTo("https://learn.example" + chinesePath);
                 assertThat(document.select("article section")).hasSizeGreaterThanOrEqualTo(4);
-                assertThat(document.select("article nav.research-sources a")).hasSize(6);
+                assertThat(document.select("article nav.research-sources a")).hasSize(7);
             }
         }
         mvc.perform(get("/articles/unknown-article")).andExpect(status().isNotFound());

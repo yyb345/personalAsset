@@ -9,6 +9,7 @@ public final class ResearchArticleCatalog {
             DISCOVERY_LOOP, "discovery-loop",
             "jeff-dean-tpu-inference-startup-school", "jeff-dean-tpu-inference-startup-school",
             "yc-agent-harness-context-engineering", "yc-agent-harness-context-engineering",
+            "lilian-weng-recursive-self-improvement-ai-research", "lilian-weng-recursive-self-improvement-ai-research",
             "stanford-cs336-linear-attention-mamba-moe", "stanford-cs336-linear-attention-mamba-moe",
             "eve-bouffard-yc-ai-design-workflow", "eve-bouffard-yc-ai-design-workflow",
             "lauren-tan-pstack-ai-coding-agents", "lauren-tan-pstack-ai-coding-agents",

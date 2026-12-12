@@ -425,5 +425,86 @@ export default [
       ['FlashAttention 会把标准注意力变成线性复杂度吗？', '它优化了精确稠密注意力的内存读写和存储。query 与 key 的交互数量仍随序列长度平方增长。'],
       ['MoE 和线性注意力解决的是同一个问题吗？', '线性注意力改变 token 之间的信息交换方式，MoE 改变每个 token 使用的前馈参数。两种设计可以出现在同一个模型里。']
     ]
+  }),
+  videoArticle('lilian-weng-recursive-self-improvement-ai-research', {
+    id: 'un-SX0Egcb8', channel: 'LMSYS Org Official', speaker: 'Lilian Weng', duration: 34,
+    topic: 'AI RESEARCH', title: 'Lilian Weng on Recursive Self-Improvement & the Future of AI Research | SGLang Summit 2026',
+    chapters: { definition: [93, '01:33'], tasks: [209, '03:29'], experiments: [539, '08:59'], progress: [879, '14:39'], evaluator: [1094, '18:14'], learning: [1665, '27:45'] }
+  }, {
+    title: 'Lilian Weng on Recursive Self-Improvement: How AI Can Speed Up AI Research',
+    note: 'This article follows Lilian Weng’s conversation with Christos Kozyrakis at SGLang Summit 2026.',
+    description: 'Lilian Weng explains recursive self-improvement, why verifiable tasks are easier to automate, and how to measure progress across the AI research cycle.',
+    intro: [
+      'At SGLang Summit 2026, Lilian Weng describes recursive self-improvement through a practical question: can AI help researchers test ideas, debug experiments, and develop better models faster?',
+      'Like Jeff Dean’s Discovery Loop, her account puts feedback at the center. Weng focuses on where that feedback comes from and why running more experiments is only useful when the results help answer a research question.'
+    ],
+    sections: [
+      ['definition', 'What does recursive self-improvement mean in AI research?', [
+        'One literal interpretation is a model capable of updating its own weights. Weng takes a broader view of the research loop: AI can help improve the data, training choices, or experiments that go into a later model. The recursive part is that better AI research tools can contribute to building the next generation of those tools.',
+        'An agent that shortens a single experiment has improved one step. Whether that improvement carries through to the next model depends on what the experiment teaches, how reliably it can be repeated, and what else limits the development cycle.'
+      ]],
+      ['tasks', 'Why are coding and math a natural starting point?', [
+        'Weng points to self-contained tasks with outcomes that can be checked. A unit test or a formal proof checker can provide repeatable feedback while an AI system explores alternatives. Choosing a worthwhile research question or writing a report that explains a surprising finding requires more judgment.',
+        'Even an objective score answers a specific question. A passing test supports the behavior it covers. It takes further checks to determine whether an implementation works on new inputs or whether the change helps a broader research goal.'
+      ]],
+      ['experiments', 'What makes AI research an empirical science?', [
+        'Weng asks us to imagine a student who knows the math and can write code but has never run an AI experiment. Prior knowledge helps the student choose a starting point. The next skill is connecting a surprising observation to a hypothesis that can be tested.',
+        'She uses scaling laws as an example of a relationship made visible by running experiments at different scales and plotting the results. When experiments take longer or cost more, it becomes especially important to choose runs that can distinguish between competing explanations.'
+      ]],
+      ['progress', 'How would you measure progress across the research loop?', [
+        'The interview separates the work of running experiments from the work of deciding what to study. Coding agents can help implement and monitor experiments. Researchers still need to check configurations and evidence, decide what a surprising result means, and choose where to spend compute.',
+        'A project can track the time it takes to reach a reproducible conclusion, including reruns and review. That gives a different view from simply counting jobs completed or code written.'
+      ]],
+      ['evaluator', 'Can models learn to evaluate their own research?', [
+        'Weng draws an analogy to learning from human feedback. Researchers can provide examples of good judgments and help models become useful reviewers. A model can then provide quicker feedback during parts of the research loop.',
+        'Fast feedback and validation serve different purposes. A grader can help prioritize candidates. The broader test is whether the full development cycle reaches a better next-generation model sooner, with evidence that its gains hold up.'
+      ]],
+      ['learning', 'How can new researchers build their own judgment?', [
+        'Weng suggests implementing a core mechanism yourself. In a small Transformer, trace the tensor shapes, explain what each layer does, and run a small experiment to see how a change affects the output.',
+        'A useful check is whether you can explain each step to someone else. If an experiment behaves unexpectedly, write down why you expected a different result and what observation would change your mind.'
+      ]]
+    ],
+    faq: [
+      ['Does recursive self-improvement require a model to rewrite its own weights?', 'Weng uses the term more broadly. Improvements to data, training, or experimentation can help an AI-assisted research process build better models.'],
+      ['What role do human researchers play in the loop?', 'They can choose the research question, define useful evidence, review results, and decide which experiments are worth running next.']
+    ]
+  }, {
+    title: '翁荔谈递归自我改进：AI 如何加速模型研究？',
+    note: '本文根据 SGLang Summit 2026 上翁荔与 Christos Kozyrakis 的访谈字幕整理。',
+    description: '结合翁荔在 SGLang Summit 2026 的访谈，理解递归自我改进（RSI）、可验证任务、AI 研究评估与人类研究者的角色。',
+    intro: [
+      '翁荔在 SGLang Summit 2026 的访谈中，把递归自我改进（RSI）落到一个具体问题上：AI 能否帮助研究者更快地检验想法、排查实验问题，进而更快做出更好的模型？',
+      '这和 Jeff Dean 在 Discovery Loop 中讲的实验循环相呼应。翁荔进一步追问：反馈从哪里来？当实验可以跑得更快时，怎样判断我们真的学到了东西？'
+    ],
+    sections: [
+      ['definition', '什么是 AI 的递归自我改进？', [
+        '从字面上看，可以设想一个能更新自身权重的模型。翁荔把视角放在整条研发链上：AI 可以帮助改进训练数据、训练方案或实验流程，改进后的模型又可以帮助下一轮研究。',
+        '加快一次实验，只说明流程中有一个环节变快了。它能否缩短下一代模型的研发周期，还取决于实验是否提供了有用的证据、结果能否复现，以及还有哪些环节在拖慢进展。'
+      ]],
+      ['tasks', '为什么编程和数学是自然的起点？', [
+        '翁荔提到，这些领域有一类边界清楚、结果可验证的任务。单元测试和形式化证明检查器能给出可重复的反馈，让系统比较不同尝试。寻找值得研究的问题，或解释一次反常结果，则需要更多判断。',
+        '即使有客观分数，也要看它回答了什么。测试通过能支持该测试覆盖的行为。要判断换一批输入是否仍然有效，或改动能否帮助更大的研究目标，还得补充证据。'
+      ]],
+      ['experiments', '为什么说 AI 研究是一门经验科学？', [
+        '访谈请读者想象一个懂数学、会编程，但没做过 AI 实验的学生。已有知识能帮助他找到起点。接下来要学的是怎样把反常现象变成可检验的假设，再用实验区分不同解释。',
+        '翁荔用缩放定律举例：改变计算规模并画出实验结果后，规律才变得可见。当实验更慢、开销更高时，挑出能区分不同假设的实验尤为重要。'
+      ]],
+      ['progress', '怎样衡量研究循环有没有变快？', [
+        '编程智能体能帮助实现和监控实验。研究者仍要检查配置与证据，解释意外结果，以及决定哪些实验值得投入更多算力。',
+        '除了统计完成了多少任务，也可以记录从提出假设到得出可复现结论的耗时，把重跑和复核算进去。这个指标更接近团队真正关心的研究进展。'
+      ]],
+      ['evaluator', '模型能学会评估自己的研究吗？', [
+        '翁荔把它类比为从人类反馈中学习。研究者可以先提供判断和反馈，帮助模型逐步承担部分评审工作。训练好的评估器可以在研究的中间环节更快地给出信号。',
+        '快速评分可以帮助挑选候选方案。最终还要回到整条研发链，检验团队是否能更快做出下一代模型，以及改进能否经得起验证。'
+      ]],
+      ['learning', '刚入行的研究者怎样培养判断力？', [
+        '翁荔建议亲手实现系统的核心机制。以小型 Transformer 为例，可以逐层追踪张量形状、解释每一层的作用，再通过小实验观察一个改动怎样影响结果。',
+        '一个自测办法是把每一步讲给别人听。如果实验结果出乎意料，先写下原本的预期，以及什么证据会让你改变解释。'
+      ]]
+    ],
+    faq: [
+      ['递归自我改进一定要让模型改写自己的权重吗？', '翁荔在访谈中采用更广的定义。AI 可以通过改进数据、训练或实验流程，帮助研究团队更快做出更好的模型。'],
+      ['人类研究者在循环里做什么？', '研究者可以选择问题、定义有效证据、复核实验结果，并决定下一轮最值得验证的方向。']
+    ]
   })
 ]
