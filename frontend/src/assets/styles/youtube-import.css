@@ -539,119 +539,103 @@
   gap: var(--space-3);
 }
 
-/* Video Actions - Linear/Raycast Style (Light Background Optimized) */
-.video-actions {
+.starter-lesson {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
-  opacity: 0;
-  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px) saturate(180%);
-  -webkit-backdrop-filter: blur(12px) saturate(180%);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 8px;
-  padding: 3px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08),
-              0 1px 2px rgba(0, 0, 0, 0.04);
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #172554;
 }
 
-.video-card:hover .video-actions {
-  opacity: 1;
+.starter-lesson h2 {
+  margin: 4px 0 6px;
+  font-size: clamp(19px, 2.5vw, 24px);
 }
 
-/* Action Button Base Style - 安静的灰色 */
-.video-actions .action-btn {
-  /* 重置全局样式 */
-  all: unset;
-  box-sizing: border-box;
-  
-  /* 重新定义按钮样式 */
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 6px 8px;
-  background: transparent;
-  border: none;
-  border-radius: 5px;
-  color: #6B7280; /* 安静的灰色 - 适合浅色背景 */
-  cursor: pointer;
-  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+.starter-lesson p {
+  margin: 0;
+}
+
+.starter-lesson-label {
+  color: #1e40af;
   font-size: 13px;
-  font-family: var(--font-sans);
-  min-height: 28px;
-  line-height: 1;
+  font-weight: 600;
 }
 
-/* 移除按钮的 focus 轮廓 */
-.video-actions .action-btn:focus {
-  outline: none;
+.video-actions,
+.video-more-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
-/* Hover State - 专注时的深色 */
-.video-actions .action-btn:hover:not(:disabled) {
-  background: rgba(0, 0, 0, 0.04) !important;
-  color: #111827 !important;
+.video-actions {
+  margin-top: 8px;
 }
 
-/* Parse Button Hover */
-.video-actions .parse-btn:hover:not(:disabled) {
-  color: #3B82F6 !important; /* 蓝色 - 编辑操作 */
-  background: rgba(59, 130, 246, 0.08) !important;
+.study-cta,
+.video-actions .action-btn,
+.video-more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  color: #374151;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.25;
+  cursor: pointer;
 }
 
-/* Download Button Hover */
-.video-actions .download-btn:hover:not(:disabled) {
-  color: #10B981 !important; /* 绿色 - 下载操作 */
-  background: rgba(16, 185, 129, 0.08) !important;
+.study-cta {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 600;
 }
 
-/* Delete Button Hover - 危险操作的强力反馈 */
-.video-actions .delete-btn:hover:not(:disabled) {
-  color: #EF4444 !important; /* 红色 - 删除操作 */
-  background: rgba(239, 68, 68, 0.08) !important;
+.study-cta:hover {
+  background: #1e40af;
 }
 
-/* Active State */
-.video-actions .action-btn:active:not(:disabled) {
-  transform: scale(0.96);
+.video-actions .action-btn:hover:not(:disabled),
+.video-more summary:hover {
+  background: #f3f4f6;
 }
 
-/* Disabled State */
+.study-cta:focus-visible,
+.video-actions .action-btn:focus-visible,
+.video-more summary:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
 .video-actions .action-btn:disabled {
-  opacity: 0.3;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
-/* Keyboard Shortcut Hint - Raycast 风格 */
-.video-actions .kbd {
-  font-size: 9px;
-  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
-  background: rgba(0, 0, 0, 0.06);
-  padding: 1px 4px;
-  border-radius: 3px;
-  color: #9CA3AF;
-  font-weight: 500;
-  opacity: 0;
-  transition: opacity 0.15s;
-  letter-spacing: 0.3px;
-  line-height: 1.2;
+.video-more summary::after {
+  content: '▾';
 }
 
-.video-actions .action-btn:hover .kbd {
-  opacity: 1;
+.video-more[open] {
+  flex-basis: 100%;
 }
 
-/* SVG Icon Styling */
-.video-actions .action-btn svg {
-  stroke-width: 2;
-  transition: transform 0.15s;
-}
-
-.video-actions .action-btn:hover:not(:disabled) svg {
-  transform: scale(1.08);
+.video-more-actions {
+  margin-top: 6px;
 }
 
 /* ==================== Pin Styles ==================== */
@@ -2125,9 +2109,6 @@
     height: 180px;
   }
 
-  .video-actions {
-    opacity: 1;
-  }
   
   .video-header {
     flex-direction: column;

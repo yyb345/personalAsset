@@ -1,16 +1,17 @@
 <template>
   <div class="app-container">
     <!-- 移动端菜单按钮 -->
-    <button class="mobile-menu-toggle" @click="toggleMobileSidebar">☰</button>
+    <button v-if="!isGuestLayout" class="mobile-menu-toggle" @click="toggleMobileSidebar">☰</button>
 
     <!-- 侧边栏遮罩层 -->
     <div
+      v-if="!isGuestLayout"
       class="sidebar-overlay"
       :class="{ active: sidebarOpen }"
       @click="closeMobileSidebar"
     ></div>
 
-    <aside class="sidebar" :class="{ active: sidebarOpen }">
+    <aside v-if="!isGuestLayout" class="sidebar" :class="{ active: sidebarOpen }" :style="{ width: sidebarWidth + 'px' }">
       <div class="sidebar-brand"><BrandLogo /></div>
       <!-- 用户信息区域 - 小红书风格 -->
       <div class="user-profile-card">
@@ -41,7 +42,7 @@
         </div>
       </div>
 
-      <nav class="menu">
+      <nav v-if="!isYoutubePage" class="menu">
         <ul>
           <li>
             <router-link
@@ -66,7 +67,8 @@
     </aside>
 
     <!-- 可拖拽的分隔线 -->
-    <div 
+    <div
+      v-if="!isGuestLayout"
       class="resizer" 
       @mousedown="startResize"
       @touchstart="startResize"
@@ -74,8 +76,9 @@
       <div class="resizer-line"></div>
     </div>
 
-    <main class="main-content" ref="mainContent">
+    <main class="main-content" :class="{ 'guest-layout': isGuestLayout }">
       <header class="dashboard-topbar">
+        <BrandLogo v-if="isGuestLayout" class="topbar-brand" />
         <router-link v-if="isAuthenticated" to="/dashboard/billing" class="upgrade-link" @click="track('upgrade_clicked')">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" />
@@ -88,6 +91,13 @@
             <option value="en-US">English</option>
           </select>
         </div>
+        <router-link
+          v-if="isGuestLayout"
+          to="/login"
+          class="btn-profile-action btn-login topbar-login"
+        >
+          {{ $t('common.login') }}
+        </router-link>
       </header>
       <router-view />
     </main>
@@ -97,33 +107,36 @@
 <script setup>
 import { track } from '@/utils/learningAnalytics'
 import BrandLogo from '@/components/BrandLogo.vue'
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { getAuthStatus, logout, trackGoogleAuth } from '@/utils/auth'
 import { setLocale, getLocale } from '@/i18n'
 
 const { t } = useI18n()
 const router = useRouter()
+const route = useRoute()
+const isYoutubePage = computed(() => route.name === 'YoutubeImport')
 const userName = ref('')
 const userId = ref('')
 const userAvatar = ref('')
 const userBio = ref('')
 const isAuthenticated = ref(false)
+const isGuestLayout = computed(() =>
+  !isAuthenticated.value && (isYoutubePage.value || route.name === 'StudyWorkspace')
+)
 const sidebarOpen = ref(false)
 const currentLocale = ref(getLocale())
 
 // 拖拽调整大小相关
 const isResizing = ref(false)
 const sidebarWidth = ref(260) // 默认宽度
-const mainContent = ref(null)
 
 onMounted(async () => {
   // 从 localStorage 加载保存的宽度
   const savedWidth = localStorage.getItem('sidebarWidth')
   if (savedWidth) {
     sidebarWidth.value = parseInt(savedWidth)
-    updateSidebarWidth()
   }
 
   void trackGoogleAuth()
@@ -233,8 +246,6 @@ const handleResize = (e) => {
   const newWidth = Math.min(Math.max(clientX, 200), 500)
   sidebarWidth.value = newWidth
   
-  updateSidebarWidth()
-  
   e.preventDefault()
 }
 
@@ -255,13 +266,6 @@ const stopResize = () => {
   localStorage.setItem('sidebarWidth', sidebarWidth.value.toString())
 }
 
-const updateSidebarWidth = () => {
-  const sidebar = document.querySelector('.sidebar')
-  if (sidebar) {
-    sidebar.style.width = `${sidebarWidth.value}px`
-  }
-}
-
 </script>
 
 <style scoped src="@/assets/styles/dashboard.css"></style>
@@ -270,4 +274,10 @@ const updateSidebarWidth = () => {
 
 <style scoped>
 .sidebar-brand { padding: 24px 20px 0; }
+.guest-layout .dashboard-topbar {
+  padding-left: 0;
+  gap: 8px;
+}
+.topbar-brand { margin-right: auto; }
+.guest-layout :deep(.youtube-import-container) { max-width: none; }
 </style>

@@ -147,6 +147,7 @@
 </template>
 
 <script>
+import { starterLesson } from '@/features/video-library/production-editorial'
 import { checkAuth, googleLoginUrl } from '@/utils/auth'
 import { trackPlayer, consumeLearningDetails } from '@/utils/learningAnalytics'
 import { markRaw } from 'vue'
@@ -213,10 +214,7 @@ export default {
       const authenticated = await checkAuth()
       if (this.analyticsDisposed) return
       this.notesAuthenticated = authenticated
-      if (!authenticated) {
-        this.showNotesLogin()
-        return
-      }
+      if (!authenticated) return
       this.initEditor()
       this.loadNotes()
     },
@@ -226,12 +224,12 @@ export default {
       if (dialog && !dialog.open) dialog.showModal()
     },
 
-    handleNotesAuthError(error) {
+    handleNotesAuthError(error, promptLogin = true) {
       if (error.response?.status !== 401 || this.analyticsDisposed) return false
       this.notesAuthenticated = false
       this.savedNotes = []
       this.editor?.setEditable(false)
-      this.showNotesLogin()
+      if (promptLogin) this.showNotesLogin()
       return true
     },
 
@@ -265,11 +263,15 @@ export default {
 
     createPlayer() {
       if (!this.videoId || this.analyticsDisposed || this.ytPlayer) return
+      const playerVars = { playsinline: 1, rel: 0, modestbranding: 1 }
+      if (this.videoId === starterLesson.videoId && this.$route.query.intro === '1') {
+        playerVars.end = starterLesson.endSeconds
+      }
       this.ytPlayer = markRaw(new window.YT.Player('sw-youtube-player', {
         height: '270',
         width: '100%',
         videoId: this.videoId,
-        playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+        playerVars,
         events: {
           onReady: () => {
             if (this.analyticsDisposed) return
@@ -314,7 +316,7 @@ export default {
           this.loadNote(this.savedNotes[0])
         }
       } catch (e) {
-        if (!this.handleNotesAuthError(e)) console.error('Failed to load notes:', e)
+        if (!this.handleNotesAuthError(e, false)) console.error('Failed to load notes:', e)
       }
     },
 

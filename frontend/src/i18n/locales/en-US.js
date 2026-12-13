@@ -49,6 +49,7 @@ export default {
     "portalError": "Unable to open subscription settings. Please try again."
 },
   transcribe: {
+    "note": "Note",
     "smallerText": "Decrease text size",
     "largerText": "Increase text size",
     "follow": "Follow playback",
@@ -227,9 +228,21 @@ export default {
             "japanese": "Collect Japanese vocabulary and everyday expressions, then practise retelling."
       }
 },
-    guestPreview: 'Guests can preview the first {count} videos. Sign in to view all videos.',
+    starter: {
+      label: '{minutes}-minute lesson · No account needed',
+      title: 'How do AI agents use skills?'
+    },
+    startStudying: 'Start learning',
+    readTranscript: 'Read transcript',
+    moreActions: 'More',
+    parseAction: 'Parse subtitles',
+    downloadAction: 'Download video',
+    pinAction: 'Pin to top',
+    unpinAction: 'Unpin',
+    deleteAction: 'Delete video',
+    guestPreview: 'Guests can preview {count} videos. Sign in to view all videos.',
     viewMore: 'View more',
-    title: 'Curated YouTube AI Videos',
+    title: 'Curated AI Courses',
     subtitle: 'Learn AI through quality videos. Build your English with transcripts, shadowing and study notes.',
     pasteHint: 'Paste a YouTube link. We\'ll generate shadowing practice instantly.',
     generatePractice: 'Generate Practice',

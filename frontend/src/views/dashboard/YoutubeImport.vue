@@ -48,6 +48,17 @@
         </div>
       </div>
 
+      <section v-if="starterVideo && !isAuthenticated" class="starter-lesson" aria-labelledby="starter-lesson-title">
+        <div>
+          <p class="starter-lesson-label">{{ $t('youtube.starter.label', { minutes: starterMinutes }) }}</p>
+          <h2 id="starter-lesson-title">{{ $t('youtube.starter.title') }}</h2>
+          <p>{{ videoObjective(starterVideo) }}</p>
+        </div>
+        <button type="button" class="study-cta" @click="openTranscribeRead(starterVideo)">
+          {{ $t('youtube.startStudying') }}
+        </button>
+      </section>
+
       <details class="learning-paths">
         <summary>{{ $t('youtube.library.pathsTitle') }}</summary>
         <p class="library-help">{{ $t('youtube.library.pathsHint') }}</p>
@@ -229,56 +240,38 @@
                     {{ video.sentenceCount }} sentences
                   </span>
                 </div>
-                <div class="video-actions">
-                  <button 
-                    class="action-btn parse-btn" 
-                    @click.stop="parseSubtitles(video)"
-                    title="Parse Subtitles"
-                    v-if="video.status === 'added'"
-                    :disabled="video.status === 'parsing'">
-                    <Pencil :size="16" :stroke-width="2" />
-                    <span class="kbd">P</span>
-                  </button>
-                  <button
-                    class="action-btn read-btn"
-                    @click.stop="openTranscribeRead(video)"
-                    title="Read Transcript"
-                    v-if="video.status === 'completed'">
-                    <BookOpen :size="16" :stroke-width="2" />
-                    <span class="kbd">R</span>
-                  </button>
-                  <button
-                    class="action-btn study-btn"
-                    @mouseenter="preloadStudyWorkspace"
-                    @focus="preloadStudyWorkspace"
-                    @pointerdown="preloadStudyWorkspace"
-                    @click.stop="openStudyWorkspace(video)"
-                    title="Study Workspace">
-                    <NotebookPen :size="16" :stroke-width="2" />
-                    <span class="kbd">S</span>
-                  </button>
-                  <button
-                    class="action-btn download-btn"
-                    @click.stop="showDownloadOptions(video)"
-                    title="Download Video"
-                    :disabled="video.status !== 'completed' && video.status !== 'added'">
-                    <Download :size="16" :stroke-width="2" />
-                    <span class="kbd">D</span>
-                  </button>
-                  <button
-                    :class="['action-btn', 'pin-btn', { 'is-active': video.pinned }]"
-                    @click.stop="togglePin(video)"
-                    :title="video.pinned ? 'Unpin' : 'Pin to top'">
-                    <Pin :size="16" :stroke-width="2" />
-                  </button>
-                  <button
-                    class="action-btn delete-btn"
-                    @click.stop="confirmDeleteVideo(video)"
-                    title="Delete Video">
-                    <Trash2 :size="16" :stroke-width="2" />
-                    <span class="kbd">⌫</span>
-                  </button>
-                </div>
+              </div>
+              <div class="video-actions" @click.stop>
+                <button type="button" class="study-cta" @click="openTranscribeRead(video)">
+                  <BookOpen :size="16" aria-hidden="true" />
+                  {{ $t('youtube.startStudying') }}
+                </button>
+                <details v-if="isAuthenticated || ['completed', 'added'].includes(video.status)" class="video-more">
+                  <summary>{{ $t('youtube.moreActions') }}</summary>
+                  <div class="video-more-actions">
+                    <button v-if="video.status === 'added'" type="button" class="action-btn"
+                      @click="parseSubtitles(video)">
+                      <Pencil :size="16" aria-hidden="true" />
+                      {{ $t('youtube.parseAction') }}
+                    </button>
+                    <button type="button" class="action-btn" @click="showDownloadOptions(video)"
+                      :disabled="!['completed', 'added'].includes(video.status)">
+                      <Download :size="16" aria-hidden="true" />
+                      {{ $t('youtube.downloadAction') }}
+                    </button>
+                    <template v-if="isAuthenticated">
+                      <button type="button" class="action-btn pin-btn" :class="{ 'is-active': video.pinned }"
+                        @click="togglePin(video)">
+                        <Pin :size="16" aria-hidden="true" />
+                        {{ $t(video.pinned ? 'youtube.unpinAction' : 'youtube.pinAction') }}
+                      </button>
+                      <button type="button" class="action-btn delete-btn" @click="confirmDeleteVideo(video)">
+                        <Trash2 :size="16" aria-hidden="true" />
+                        {{ $t('youtube.deleteAction') }}
+                      </button>
+                    </template>
+                  </div>
+                </details>
               </div>
             </div>
           </div>
@@ -664,12 +657,12 @@
 
 <script>
 import { categories, learningPaths, enrichVideo, filterVideos, isVideoVisibleForLocale } from '@/features/video-library/catalog';
+import { starterLesson } from '@/features/video-library/production-editorial';
 import { selectVideo } from '@/utils/learningAnalytics'
-import { preloadStudyWorkspace } from '@/utils/studyWorkspaceLoader'
 import { loadYouTubePlayer } from '@/utils/youtubePlayer'
 import { checkAuth } from '@/utils/auth';
 import axios from '../../utils/axios';
-import { Pencil, Download, Trash2, BookOpen, NotebookPen, Pin } from 'lucide-vue-next';
+import { Pencil, Download, Trash2, BookOpen, Pin } from 'lucide-vue-next';
 import { useI18n } from 'vue-i18n';
 
 // 游客预览数量统一在此配置，列表和搜索共用同一访问范围。
@@ -682,12 +675,11 @@ export default {
     Download,
     Trash2,
     BookOpen,
-    NotebookPen,
     Pin
   },
   setup() {
     const { t } = useI18n();
-    return { t, guestVideoLimit: GUEST_VIDEO_LIMIT, categories, learningPaths };
+    return { t, starterMinutes: starterLesson.endSeconds / 60, guestVideoLimit: GUEST_VIDEO_LIMIT, categories, learningPaths };
   },
   data() {
     return {
@@ -794,6 +786,9 @@ export default {
         && typeof navigator.mediaDevices?.getUserMedia === 'function'
         && typeof MediaRecorder !== 'undefined';
     },
+    starterVideo() {
+      return this.catalog.find(video => video.videoId === starterLesson.videoId && video.previewAllowed && video.status === 'completed');
+    },
     guestVideoIds() {
       return new Set(this.catalog.filter(video => video.previewAllowed).map(video => video.videoId));
     },
@@ -825,12 +820,6 @@ export default {
     '$i18n.locale'() { this.currentPage = 0; }
   },
   mounted() {
-    // Warm the editor after the library has painted, including for touch navigation.
-    if ('requestIdleCallback' in window) {
-      this.workspacePreloadIdle = window.requestIdleCallback(preloadStudyWorkspace, { timeout: 2500 });
-    } else {
-      this.workspacePreloadTimer = setTimeout(preloadStudyWorkspace, 1500);
-    }
     // 检查 URL 参数是否包含 debug=true
     this.isDebugMode = this.$route.query.debug === 'true';
     this.checkSystemStatus();
@@ -843,8 +832,6 @@ export default {
   },
   beforeUnmount() {
     this.catalogRequest?.abort();
-    if (this.workspacePreloadIdle != null) window.cancelIdleCallback(this.workspacePreloadIdle);
-    clearTimeout(this.workspacePreloadTimer);
     this.clearPolling();
     if (this.noteHoverTimer) {
       clearTimeout(this.noteHoverTimer);
@@ -870,7 +857,6 @@ export default {
     }
   },
   methods: {
-    preloadStudyWorkspace,
     async initializeVideoAccess() {
       this.isAuthenticated = await checkAuth();
     },
@@ -903,10 +889,14 @@ export default {
         const response = await axios.get('/api/youtube/catalog', { signal: request.signal });
         if (request.signal.aborted) return;
         if (!Array.isArray(response.data)) throw new TypeError('Invalid video catalog response');
+        const starterIndex = response.data.findIndex(video =>
+          video?.videoId === starterLesson.videoId && video.status === 'completed'
+        );
+        const previewLimit = starterIndex >= GUEST_VIDEO_LIMIT ? GUEST_VIDEO_LIMIT - 1 : GUEST_VIDEO_LIMIT;
         this.catalog = response.data.map((video, index) => enrichVideo({
           ...this.normalizeVideoItem(video),
           difficultyLevel: video.difficultyLevel,
-          previewAllowed: index < GUEST_VIDEO_LIMIT
+          previewAllowed: index < previewLimit || index === starterIndex
         }));
         this.currentPage = Math.max(0, Math.min(this.currentPage, this.totalPages - 1));
         this.catalogLoaded = true;
@@ -1649,11 +1639,6 @@ export default {
       });
     },
 
-    openStudyWorkspace(video) {
-      preloadStudyWorkspace();
-      selectVideo(video, this.filters.path ? 'learning_path' : 'library');
-      this.$router.push(`/dashboard/study-workspace/${video.videoId}`);
-    },
 
     async togglePin(video) {
       try {

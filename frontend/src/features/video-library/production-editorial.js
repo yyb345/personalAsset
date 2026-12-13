@@ -1,8 +1,13 @@
+export const starterLesson = {
+  videoId: 'Lg-meK5IU8Q',
+  endSeconds: 300
+}
+
 // Reviewed against the public production library on 2026-10-29.
 // Classification uses titles and channels, not a claim that every video was watched.
 // Unknown difficulty remains unlabelled. Stable YouTube IDs survive imports/reordering.
 const groups = {
-  basics: ['EsaUQNx59vA', 'sJ4VJWycX9M', 'CxXgV54KzpQ', 'Mklj3Y2-fNg', 'LCEmiRjPEtQ', 'cWSTqbt5dyg', '4E27qlfYw0A'],
+  basics: ['un-SX0Egcb8', '6FkRvTtUc-o', 'EsaUQNx59vA', 'sJ4VJWycX9M', 'CxXgV54KzpQ', 'Mklj3Y2-fNg', 'LCEmiRjPEtQ', 'cWSTqbt5dyg', '4E27qlfYw0A'],
   models: ['u8MPjmuCkEQ', 'AVQzG2MY858', 'yWTVEG9UIHo', 'yAvJ7b_FxUA', 'GBd7iuJkW08', 'cKSwj_qZ8Jg'],
   agents: ['UqMtkgQe-kI', 'BDgGDCQX3G4', 'a00xIn5kwhM', 'Lg-meK5IU8Q'],
   applications: ['WriCcrOP8s4', 'n3XmK7rKPvs', 'VbqaL_eHhKY', 'eh8bcBIAAFo', 'PplmzlgE0kg', 's5r4wdOWLjk', 'U7PcyE0p54s', '-MD9NsVj2xo'],
@@ -36,12 +41,14 @@ export const curatedSequences = {
 }
 
 const objectives = {
+  'un-SX0Egcb8': ['找出 AI 能加速的一个研究环节，并解释怎样验证实验结果。', 'Identify one research task AI can accelerate and explain how to verify the result.'],
+  '6FkRvTtUc-o': ['解释激活函数如何让多层网络表达非线性关系，并理解分类损失如何指导训练。', 'Explain how activation functions let a layered network represent nonlinear relationships and how classification loss guides training.'],
   AVQzG2MY858: ['区分 LLM、SLM 与基础模型，整理模型选型的比较维度。', 'Compare LLMs, SLMs and foundation models, and record model-selection criteria.'],
   LCEmiRjPEtQ: ['理解 AI 对软件开发方式的影响，记录新的开发思路与英文术语。', 'Explore how AI changes software development and collect key terms.'],
   yAvJ7b_FxUA: ['梳理后训练的作用，以及它与模型行为和偏好的关系。', 'Explore post-training and its relationship to model behaviour and preferences.'],
   GBd7iuJkW08: ['整理表示学习与世界模型之间的概念联系。', 'Map the connections between representation learning and world modelling.'],
   cKSwj_qZ8Jg: ['比较注意力机制的替代方案，记录需要补充的技术基础。', 'Compare alternatives to attention and note prerequisite concepts.'],
-  'Lg-meK5IU8Q': ['理解 Agent Skills 的用途与工作方式。', 'Understand the purpose and operation of agent skills.'],
+  'Lg-meK5IU8Q': ['用自己的话解释 Agent Skill 的触发条件，以及智能体何时加载详细指令。', 'Explain what triggers an agent skill and when the agent loads its full instructions.'],
   a00xIn5kwhM: ['了解强化学习环境如何支持智能体学习真实工作任务。', 'Explore how RL environments support agents learning real-world work.'],
   BDgGDCQX3G4: ['了解软件开发智能体的产品思路与应用场景。', 'Explore product ideas and use cases for software-development agents.'],
   VbqaL_eHhKY: ['整理 AI 辅助设计的方法，思考适合自己项目的使用场景。', 'Collect AI-assisted design methods and possible uses in your own project.'],

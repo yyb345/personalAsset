@@ -59,6 +59,12 @@
                 <option value="en-US">English</option>
                 <option value="zh-CN">中文</option>
               </select>
+              <router-link
+                class="export-btn note-link"
+                :to="{ name: 'StudyWorkspace', params: { videoId } }"
+              >
+                {{ $t('transcribe.note') }}
+              </router-link>
               <button class="export-btn" :disabled="summaryLoading" :aria-busy="summaryLoading" @click="generateSummary">
                 {{ $t(summaryLoading ? 'transcribe.generating' : 'transcribe.summary') }}
               </button>
@@ -955,6 +961,10 @@ export default {
 
 .export-btn:hover {
   background: #e5e7eb;
+}
+
+.note-link {
+  text-decoration: none;
 }
 
 .export-btn svg {

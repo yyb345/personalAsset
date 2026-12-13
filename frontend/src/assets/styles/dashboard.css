@@ -351,6 +351,13 @@ body {
     box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
 }
 
+.topbar-login {
+    flex: 0 0 auto;
+    min-height: 40px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
 .btn-settings {
     background: white;
     color: var(--sidebar-highlight);

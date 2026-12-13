@@ -49,6 +49,7 @@ export default {
     "portalError": "无法打开订阅管理，请稍后重试。"
 },
   transcribe: {
+    "note": "笔记",
     "smallerText": "缩小字号",
     "largerText": "放大字号",
     "follow": "跟随播放",
@@ -227,9 +228,21 @@ export default {
             "japanese": "结合字幕积累日语词汇和生活表达，尝试复述。"
       }
 },
-    guestPreview: '游客可预览前 {count} 个视频，登录后查看全部视频。',
+    starter: {
+      label: '{minutes} 分钟体验 · 无需登录',
+      title: 'AI 智能体如何使用 Skills？'
+    },
+    startStudying: '开始学习',
+    readTranscript: '阅读字幕',
+    moreActions: '更多',
+    parseAction: '解析字幕',
+    downloadAction: '下载视频',
+    pinAction: '置顶',
+    unpinAction: '取消置顶',
+    deleteAction: '删除视频',
+    guestPreview: '游客可体验 {count} 个视频，登录后查看全部视频。',
     viewMore: '查看更多',
-    title: 'YouTube精品AI视频',
+    title: '精选 AI 课程',
     subtitle: '通过优质视频学习 AI，结合英文字幕、跟读与笔记，同时提升英语能力。',
     pasteHint: '粘贴 YouTube 链接，我们将立即生成跟读练习',
     generatePractice: '生成练习',
