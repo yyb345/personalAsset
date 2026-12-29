@@ -506,5 +506,84 @@ export default [
       ['递归自我改进一定要让模型改写自己的权重吗？', '翁荔在访谈中采用更广的定义。AI 可以通过改进数据、训练或实验流程，帮助研究团队更快做出更好的模型。'],
       ['人类研究者在循环里做什么？', '研究者可以选择问题、定义有效证据、复核实验结果，并决定下一轮最值得验证的方向。']
     ]
+  }),
+  videoArticle('andrej-karpathy-build-gpt-from-scratch', {
+    id: 'kCc8FmEb1nY', channel: 'Andrej Karpathy', topic: 'LANGUAGE MODEL ARCHITECTURE',
+    title: "Let's build GPT: from scratch, in code, spelled out.",
+    chapters: { tokens: [568, '09:28'], batches: [867, '14:27'], bigram: [1331, '22:11'], attention: [3720, '1:02:00'], blocks: [4751, '1:19:11'], chatgpt: [6533, '1:48:53'] }
+  }, {
+    title: 'Build GPT from Scratch with Andrej Karpathy: From Bigram to Transformer',
+    description: 'Follow Karpathy’s PyTorch GPT tutorial through character tokenization, next-token prediction, causal self-attention, and decoder-only Transformer blocks.',
+    intro: [
+      'Andrej Karpathy builds a small GPT in PyTorch using Tiny Shakespeare. The tutorial starts with a predictor that sees just one character and keeps the same next-token objective as it adds attention, position information, and deeper Transformer blocks.',
+      'Following the same batch through both models makes the architectural change concrete. The labels stay the same while the model gains access to a longer prefix.'
+    ],
+    sections: [
+      ['tokens', 'How does text become training data?', [
+        'The tutorial assigns an integer to each distinct character. Spaces and newlines get IDs too, so decoding can recover the formatting. A character vocabulary is easy to inspect, though the same passage usually takes more tokens than it would with a subword tokenizer.',
+        'Karpathy keeps a separate validation slice. Checking next-token loss on that slice helps show whether a change improves prediction beyond the training examples.'
+      ]],
+      ['batches', 'Why are the targets shifted by one token?', [
+        'Each input window is paired with a target window one position to the right. With input A B C and targets B C D, the prediction at C is scored against D. A causal model uses A through C at that position.',
+        'One forward pass can score every position in a batch. During generation the model instead samples a next token, appends it to the prefix, and repeats.'
+      ]],
+      ['bigram', 'What does the bigram baseline teach?', [
+        'The baseline uses the current character to look up scores for the next one. Every occurrence of the same character gets the same scores, regardless of the characters that came before it.',
+        'Cross-entropy penalizes low probability on the actual next character. That gives the bigram model and the Transformer the same measurement, so you can compare them on held-out text.'
+      ]],
+      ['attention', 'How does causal self-attention use earlier context?', [
+        'A query represents what the current position seeks. Keys determine how strongly it matches positions in the prefix, and values carry the information to mix. The dot products are divided by the square root of the head dimension before softmax.',
+        'The causal mask prevents each position from attending to future tokens. This lets training score several predictions in parallel while respecting the same information boundary used in generation.'
+      ]],
+      ['blocks', 'What turns an attention head into a GPT block?', [
+        'Multiple attention heads learn different ways to combine information across positions. A feed-forward network then transforms each position independently. Residual connections carry information forward, and layer normalization helps keep activations on a manageable scale.',
+        'The model adds learned position embeddings to token embeddings and stacks these blocks. The final projection produces one score per vocabulary entry at each position.'
+      ]],
+      ['chatgpt', 'How does this small GPT relate to ChatGPT?', [
+        'The demo illustrates the autoregressive language-modeling objective. The closing discussion explains how pretraining and later fine-tuning fit into the development of systems built for interaction.',
+        'For a hands-on check, run the baseline and one Transformer block on the same data split. Compare validation loss and inspect what each model generates from the same prefix.'
+      ]]
+    ],
+    faq: [
+      ['What should I know before following the tutorial?', 'Basic Python, PyTorch tensors, matrix multiplication, and cross-entropy make it easier to follow the shapes and the training loop.'],
+      ['Why can the model produce different text from the same prompt?', 'The generation loop samples from a probability distribution at each step. A different sampled token changes the prefix used for subsequent predictions.']
+    ]
+  }, {
+    title: 'Andrej Karpathy 从零构建 GPT：从 Bigram 到 Transformer',
+    description: '跟随 Karpathy 的 PyTorch 教程，理解字符分词、下一个 token 预测、因果自注意力，以及解码器 Transformer 的组成。',
+    intro: [
+      'Andrej Karpathy 用 PyTorch 和 Tiny Shakespeare 从零搭建一个小型 GPT。他先训练一个只看当前字符的预测器，再逐步加上注意力、位置信息和更深的 Transformer 模块。',
+      '读懂这节课，可以跟踪同一批数据在两种模型里的流向。预测目标始终是下一个 token，变化的是模型在做出预测前能利用多少上下文。'
+    ],
+    sections: [
+      ['tokens', '原始文本怎么变成训练数据？', [
+        '教程为每个不同的字符分配一个整数 ID，空格和换行也各有自己的编号，因此解码时可以恢复排版。字符词表容易检查，同一段文本通常会比使用子词分词时占用更多 token。',
+        'Karpathy 留出一段文本作为验证集。观察这段文本的预测损失，可以判断改动是否也改善了模型在未参与训练的数据上的表现。'
+      ]],
+      ['batches', '为什么训练目标要向右错开一位？', [
+        '输入窗口和标签窗口来自同一段文本，标签向右错开一位。输入是 A B C、标签是 B C D 时，C 位置的预测要与 D 比较。因果模型在该位置能使用 A 到 C。',
+        '训练可以在一次前向计算中给一批序列的多个位置评分。生成时，模型从下一个 token 的分布里采样，把结果接到上下文末尾，再继续预测。'
+      ]],
+      ['bigram', 'Bigram 基线能说明什么？', [
+        'Bigram 模型只根据当前字符查出下一个字符的分数。同一个字符每次出现时都会得到相同的预测分数，即使前文完全不同。',
+        '交叉熵会惩罚模型给真实下一个字符分配过低的概率。Bigram 和 Transformer 使用同一个训练目标，因此可以直接在同一验证集上比较。'
+      ]],
+      ['attention', '因果自注意力怎样使用前文？', [
+        'Query 表示当前位置要找什么，Key 用来计算各位置与 Query 的匹配程度，Value 则提供真正被加权汇总的信息。点积先除以注意力头维度的平方根，再用 softmax 归一化。',
+        '因果掩码屏蔽未来位置。这样即使训练时并行计算多个位置，每个位置仍然只能读取生成时已经可用的上下文。'
+      ]],
+      ['blocks', '一个 GPT 模块由哪些部分组成？', [
+        '多头注意力学习不同的信息汇总方式。前馈网络接着独立处理各个位置的表示，残差连接把原有信息传下去，层归一化帮助控制激活的尺度。',
+        '模型将可学习的位置嵌入加到 token 嵌入上，堆叠多个模块，最后把每个位置的表示投影为词表中各 token 的分数。'
+      ]],
+      ['chatgpt', '教程里的小型 GPT 和 ChatGPT 有什么关系？', [
+        '教程演示了自回归语言模型怎样学习下一个 token。视频结尾把这一训练目标放回更完整的流程，介绍预训练和后续微调如何用于构建交互式系统。',
+        '复现时可以让 Bigram 和一个 Transformer 模块使用相同的数据划分，比较验证损失，再用同一段开头观察两者生成文本的差异。'
+      ]]
+    ],
+    faq: [
+      ['跟着教程从零写 GPT，需要哪些基础？', '了解 Python、PyTorch 张量、矩阵乘法和交叉熵，会更容易跟上张量形状和训练循环。'],
+      ['为什么同一个提示能生成不同结果？', '生成循环每步都从模型给出的概率分布中采样。某一步采到不同 token，后面的预测就会基于不同的上下文。']
+    ]
   })
 ]
